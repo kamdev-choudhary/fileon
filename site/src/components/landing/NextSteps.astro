@@ -1,58 +1,104 @@
 ---
 const base = import.meta.env.BASE_URL;
-const LINKS = [
+
+/** 24×24 stroke icons, drawn with currentColor. */
+const ICONS: Record<string, string> = {
+  install: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  start: '<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>',
+  frameworks: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  config:
+    '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  errors: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/>',
+  viewers:
+    '<path d="M9 4h6v3a2 2 0 1 0 4 0V4h1v6h-3a2 2 0 1 0 0 4h3v6H4v-6h3a2 2 0 1 0 0-4H4V4h5Z"/>',
+};
+
+const GROUPS = [
   {
-    href: `${base}guides/install/`,
-    cat: 'doc',
-    title: 'Install',
-    note: 'npm, or a single script tag from a CDN with no build step.',
+    title: 'Start here',
+    links: [
+      {
+        href: `${base}guides/install/`,
+        cat: 'doc',
+        icon: 'install',
+        title: 'Install',
+        note: 'npm, or a single script tag from a CDN with no build step.',
+      },
+      {
+        href: `${base}guides/quick-start/`,
+        cat: 'code',
+        icon: 'start',
+        title: 'Quick start',
+        note: 'Open the modal, render inline, drive a gallery from your own UI.',
+      },
+      {
+        href: `${base}guides/frameworks/`,
+        cat: 'sheet',
+        icon: 'frameworks',
+        title: 'Frameworks',
+        note: 'React, Vue, Svelte and Angular, with no wrapper package.',
+      },
+    ],
   },
   {
-    href: `${base}guides/quick-start/`,
-    cat: 'code',
-    title: 'Quick start',
-    note: 'Open the modal, render inline, drive a gallery from your own UI.',
-  },
-  {
-    href: `${base}guides/frameworks/`,
-    cat: 'sheet',
-    title: 'Frameworks',
-    note: 'React, Vue, Svelte and Angular — no wrapper package needed.',
-  },
-  {
-    href: `${base}reference/configuration/`,
-    cat: 'image',
-    title: 'Configuration',
-    note: 'Size limits, pdf.js assets, request headers, legacy spreadsheets.',
-  },
-  {
-    href: `${base}reference/errors/`,
-    cat: 'media',
-    title: 'Errors',
-    note: 'Ten stable codes, so you branch on cause instead of message text.',
-  },
-  {
-    href: `${base}reference/custom-viewers/`,
-    cat: 'font',
-    title: 'Custom viewers',
-    note: 'Teach it a new format, or take over one of the built-ins.',
+    title: 'Reference',
+    links: [
+      {
+        href: `${base}reference/configuration/`,
+        cat: 'image',
+        icon: 'config',
+        title: 'Configuration',
+        note: 'Size limits, pdf.js assets, request headers, legacy spreadsheets.',
+      },
+      {
+        href: `${base}reference/errors/`,
+        cat: 'media',
+        icon: 'errors',
+        title: 'Errors',
+        note: 'Ten stable codes, so you branch on the cause, not the message.',
+      },
+      {
+        href: `${base}reference/custom-viewers/`,
+        cat: 'font',
+        icon: 'viewers',
+        title: 'Custom viewers',
+        note: 'Teach it a new format, or take over one of the built-ins.',
+      },
+    ],
   },
 ];
 ---
 
 <section class="fo-band" id="docs">
   <div class="fo-band-head">
-    <h2>Read the documentation</h2>
+    <h2>Read the docs</h2>
     <p>Every option, event and error code, with the snippet you need next to it.</p>
   </div>
 
   <div class="fo-next">
     {
-      LINKS.map((link) => (
-        <a class="fo-next-card" href={link.href} data-cat={link.cat}>
-          <span class="fo-next-title">{link.title}</span>
-          <span class="fo-next-note">{link.note}</span>
-        </a>
+      GROUPS.map((group) => (
+        <div class="fo-next-group">
+          <h3 class="fo-next-heading">{group.title}</h3>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a class="fo-next-row" href={link.href} data-cat={link.cat}>
+                  <span class="fo-next-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" set:html={ICONS[link.icon]} />
+                  </span>
+                  <span class="fo-next-text">
+                    <span class="fo-next-title">{link.title}</span>
+                    <span class="fo-next-note">{link.note}</span>
+                  </span>
+                  <svg class="fo-next-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))
     }
   </div>
