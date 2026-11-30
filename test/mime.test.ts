@@ -168,11 +168,20 @@ group('describe', () => {
     const d = describe({ name: 'notes.txt', bytes: magic(0x25, 0x50, 0x44, 0x46) });
     expect(d.kind).toBe(Kind.PDF);
     expect(d.mime).toBe('application/pdf');
+    expect(d.detected).toBe('pdf');
+    expect(d.ext).toBe('txt');
+  });
+
+  it('reports no detected type when the bytes agree with the name', () => {
+    expect(describe({ name: 'a.pdf', bytes: magic(0x25, 0x50, 0x44, 0x46) }).detected).toBe(
+      undefined,
+    );
   });
 
   it('keeps the OOXML extension when the bytes are merely a ZIP', () => {
     const d = describe({ name: 'contract.docx', bytes: magic(0x50, 0x4b, 0x03, 0x04) });
     expect(d.kind).toBe(Kind.DOC);
+    expect(d.detected).toBe(undefined);
   });
 
   it('calls an unknown-extension ZIP an archive', () => {

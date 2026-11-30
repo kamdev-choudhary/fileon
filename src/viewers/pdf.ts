@@ -1,4 +1,7 @@
 import { el, disposer } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { findInRuns, indexRuns, normalizeQuery, segmentsByRun } from './pdf-find.js';
+import type { RunIndex, RunMatch } from './pdf-find.js';
 import { PreviewError, dependencyError } from '../core/errors.js';
 import type { PreviewConfig } from '../core/config.js';
 import type { ViewerContext, ViewerInstance } from '../core/registry.js';
@@ -7,6 +10,8 @@ type PdfjsModule = typeof import('pdfjs-dist/build/pdf.mjs');
 type PdfDocument = Awaited<ReturnType<PdfjsModule['getDocument']>['promise']>;
 type PdfPage = Awaited<ReturnType<PdfDocument['getPage']>>;
 type PdfRenderTask = ReturnType<PdfPage['render']>;
+type PdfTextContent = Awaited<ReturnType<PdfPage['getTextContent']>>;
+type PdfTextLayer = InstanceType<PdfjsModule['TextLayer']>;
 
 /** One page's lazily-rendered slot in the scroller. */
 interface PageSlot {
@@ -17,6 +22,10 @@ interface PageSlot {
   rendered: boolean;
   /** Bumped on eviction so a late render knows it is stale. */
   gen: number;
+  text: PdfTextLayer | null;
+  textEl: HTMLElement | null;
+  /** Text divs currently split into find highlights. */
+  painted: number[];
 }
 
 /** Zeroing the size frees the bitmap now instead of at GC (matters on iOS). */
@@ -46,26 +55,35 @@ async function loadPdfjs(config: PreviewConfig): Promise<PdfjsModule> {
       pdfjsPromise = null;
       throw dependencyError('pdfjs-dist', err);
     }
-    pdfjs.GlobalWorkerOptions.workerSrc = resolveWorkerSrc(pdfjs, config);
+    pdfjs.GlobalWorkerOptions.workerSrc = await resolveWorkerSrc(pdfjs, config);
     return pdfjs;
   })();
   return pdfjsPromise;
 }
 
 /**
- * pdf.js needs its worker as a separate URL, and there is no single expression
- * that every bundler resolves correctly. Try, in order: an explicit config
- * value, a bundler-resolved asset URL, then a CDN pinned to the exact version
- * that was imported (so worker and main never disagree).
+ * Where pdf.js loads its worker from: the configured URL, else the copy shipped
+ * beside this chunk, else a CDN pinned to the imported version. The published
+ * build rewrites the specifier below to './pdf.worker.min.mjs' (see
+ * vite.lib.config.ts), which bundlers and CDNs serve as a sibling file.
  */
-function resolveWorkerSrc(pdfjs: PdfjsModule, config: PreviewConfig): string {
+async function resolveWorkerSrc(pdfjs: PdfjsModule, config: PreviewConfig): Promise<string> {
   if (config.pdfWorkerSrc) return config.pdfWorkerSrc;
+  const cdn = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+  let local: string;
   try {
-    // Vite and Rollup rewrite this to the emitted asset; webpack 5 handles it too.
-    return new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
+    local = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
   } catch {
-    return `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+    return cdn;
   }
+  // Pre-bundling dev servers (Vite's) can move this chunk away from the worker file.
+  try {
+    const res = await fetch(local, { method: 'HEAD' });
+    if (res.ok && /javascript/i.test(res.headers.get('content-type') ?? '')) return local;
+  } catch {
+    /* unreachable: fall through to the CDN */
+  }
+  return cdn;
 }
 
 export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInstance> {
@@ -140,7 +158,17 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
     const wrap = el('div', { class: 'fp-pdf-page', dataset: { page: String(n) } }, [
       el('div', { class: 'fp-pdf-page-num', text: String(n) }),
     ]);
-    pages.push({ n, wrap, canvas: null, task: null, rendered: false, gen: 0 });
+    pages.push({
+      n,
+      wrap,
+      canvas: null,
+      task: null,
+      rendered: false,
+      gen: 0,
+      text: null,
+      textEl: null,
+      painted: [],
+    });
     scroller.append(wrap);
   }
 
@@ -179,6 +207,7 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
       p.canvas = canvas;
       p.wrap.style.height = '';
       p.wrap.prepend(canvas);
+      void buildTextLayer(p, page, gen);
     } catch (err) {
       if (gen !== p.gen) return;
       if (err instanceof Error && err.name === 'RenderingCancelledException') {
@@ -202,8 +231,295 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
       freeCanvas(p.canvas);
       p.canvas = null;
     }
+    p.text?.cancel();
+    p.text = null;
+    p.textEl?.remove();
+    p.textEl = null;
+    p.painted = [];
     p.rendered = false;
   };
+
+  // ---- text layer + find
+
+  const textCache = new Map<number, Promise<PdfTextContent>>();
+  const textOf = (n: number): Promise<PdfTextContent> => {
+    let t = textCache.get(n);
+    if (!t) {
+      t = doc.getPage(n).then((page) => page.getTextContent());
+      t.catch(() => textCache.delete(n));
+      textCache.set(n, t);
+    }
+    return t;
+  };
+  const indexCache = new Map<number, Promise<RunIndex>>();
+  const indexOf = (n: number): Promise<RunIndex> => {
+    let t = indexCache.get(n);
+    if (!t) {
+      t = textOf(n).then((tc) => indexRuns(tc.items.flatMap((i) => ('str' in i ? [i] : []))));
+      t.catch(() => indexCache.delete(n));
+      indexCache.set(n, t);
+    }
+    return t;
+  };
+
+  interface Hit extends RunMatch {
+    page: number;
+  }
+  let hits: Hit[] = [];
+  /** Per page: global index of its first hit, and its hits. */
+  let pageHits = new Map<number, { first: number; list: Hit[] }>();
+  let cur = -1;
+  let findToken = 0;
+  let revealPending = false;
+
+  async function buildTextLayer(p: PageSlot, page: PdfPage, gen: number): Promise<void> {
+    try {
+      const textContentSource = await textOf(p.n);
+      if (signal.aborted || gen !== p.gen) return;
+      const viewport = page.getViewport({ scale });
+      const layer = el('div', { class: 'fp-pdf-text' });
+      layer.style.setProperty('--total-scale-factor', String(viewport.scale * viewport.userUnit));
+      const text = new pdfjs.TextLayer({ textContentSource, container: layer, viewport });
+      p.text = text;
+      p.textEl = layer;
+      p.canvas?.after(layer);
+      await text.render();
+      if (gen !== p.gen) return;
+      // Catches drags in the gaps between lines, as pdf.js's own viewer does.
+      layer.append(el('div', { class: 'endOfContent' }));
+      paintPage(p);
+      if (revealPending && hits[cur]?.page === p.n) reveal();
+    } catch {
+      // Cancelled by eviction, or no text: the canvas still shows the page.
+    }
+  }
+
+  /** Re-split this page's text divs around the current hits. */
+  function paintPage(p: PageSlot): void {
+    const text = p.text;
+    if (!text) return;
+    const { textDivs: divs, textContentItemsStr: strs } = text;
+    for (const i of p.painted) {
+      const div = divs[i];
+      if (div) div.textContent = strs[i] ?? '';
+    }
+    p.painted = [];
+    const mine = pageHits.get(p.n);
+    if (!mine) return;
+    const lengths = strs.map((s) => s.length);
+    for (const [i, segs] of segmentsByRun(mine.list, lengths)) {
+      const div = divs[i];
+      const str = strs[i];
+      if (!div || str === undefined) continue;
+      const parts: Array<string | Node> = [];
+      let at = 0;
+      for (const { from, to, match } of segs) {
+        if (from > at) parts.push(str.slice(at, from));
+        const current = mine.first + match === cur;
+        parts.push(
+          el('mark', { class: current ? 'fp-find-hit is-current' : 'fp-find-hit' }, [
+            str.slice(from, to),
+          ]),
+        );
+        at = to;
+      }
+      if (at < str.length) parts.push(str.slice(at));
+      div.replaceChildren(...parts);
+      p.painted.push(i);
+    }
+  }
+
+  /** Bring the current hit into view, rendering its page first if needed. */
+  function reveal(): void {
+    const hit = hits[cur];
+    if (!hit) return;
+    const p = pages[hit.page - 1];
+    if (!p) return;
+    const mark = p.textEl?.querySelector('.is-current');
+    if (!mark) {
+      revealPending = true;
+      scroller.scrollTop = p.wrap.offsetTop - 16;
+      void renderPage(p);
+      return;
+    }
+    revealPending = false;
+    const r = mark.getBoundingClientRect();
+    const s = scroller.getBoundingClientRect();
+    if (r.top < s.top + 64 || r.bottom > s.bottom - 96) {
+      scroller.scrollTop += r.top + r.height / 2 - (s.top + s.height / 2);
+    }
+    if (r.left < s.left || r.right > s.right) {
+      scroller.scrollLeft += r.left + r.width / 2 - (s.left + s.width / 2);
+    }
+  }
+
+  const findInput = el('input', {
+    class: 'fp-find-input',
+    type: 'text',
+    placeholder: 'Find in document',
+    'aria-label': 'Find in document',
+    autocomplete: 'off',
+    enterKeyHint: 'search',
+  });
+  findInput.spellcheck = false;
+  const findCount = el('span', { class: 'fp-find-count', 'aria-live': 'polite' });
+  const findTool = (name: string, label: string, onClick: () => void): HTMLElement =>
+    el('button', {
+      class: 'fp-tool',
+      type: 'button',
+      title: label,
+      'aria-label': label,
+      html: icon(name),
+      onClick,
+    });
+  // `data-fp-escape`: the modal hands Escape to us (as `fp-escape`) instead of closing.
+  const findBar = el('div', { class: 'fp-find', role: 'search', 'data-fp-escape': '' }, [
+    findInput,
+    findCount,
+    findTool('up', 'Previous match (Shift+Enter)', () => step(-1)),
+    findTool('down', 'Next match (Enter)', () => step(1)),
+    findTool('close', 'Close find (Esc)', () => closeFind()),
+  ]);
+  findBar.hidden = true;
+  let returnFocus: HTMLElement | null = null;
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  let searching = false;
+
+  const updateCount = (): void => {
+    const q = normalizeQuery(findInput.value);
+    findBar.classList.toggle('is-empty', Boolean(q) && !searching && !hits.length);
+    findCount.textContent = !q
+      ? ''
+      : searching
+        ? '…'
+        : hits.length
+          ? `${cur + 1} of ${hits.length}`
+          : 'No results';
+  };
+
+  const setHits = (next: Hit[]): void => {
+    hits = next;
+    pageHits = new Map();
+    next.forEach((h, i) => {
+      const entry = pageHits.get(h.page);
+      if (entry) entry.list.push(h);
+      else pageHits.set(h.page, { first: i, list: [h] });
+    });
+    const after = next.findIndex((h) => h.page >= currentPage);
+    cur = next.length ? Math.max(0, after) : -1;
+    for (const p of pages) paintPage(p);
+  };
+
+  async function runSearch(): Promise<void> {
+    clearTimeout(searchTimer);
+    searchTimer = undefined;
+    const token = ++findToken;
+    const q = normalizeQuery(findInput.value);
+    if (!q) {
+      searching = false;
+      setHits([]);
+      updateCount();
+      return;
+    }
+    searching = true;
+    updateCount();
+    // Text comes from getTextContent, so pages that were never rendered (or were evicted) are searched too.
+    let indexes: RunIndex[];
+    try {
+      indexes = await Promise.all(pages.map((p) => indexOf(p.n)));
+    } catch {
+      indexes = [];
+    }
+    if (token !== findToken || signal.aborted) return;
+    searching = false;
+    setHits(indexes.flatMap((idx, i) => findInRuns(idx, q).map((m) => ({ ...m, page: i + 1 }))));
+    updateCount();
+    reveal();
+  }
+
+  function step(delta: number): void {
+    if (!hits.length || searching) return;
+    const before = hits[cur]?.page;
+    cur = (cur + delta + hits.length) % hits.length;
+    const after = hits[cur]?.page;
+    for (const n of new Set([before, after])) {
+      const p = n ? pages[n - 1] : undefined;
+      if (p) paintPage(p);
+    }
+    updateCount();
+    reveal();
+  }
+
+  function openFind(): void {
+    if (findBar.hidden) {
+      const root = container.getRootNode() as Document | ShadowRoot;
+      returnFocus = root.activeElement instanceof HTMLElement ? root.activeElement : null;
+      findBar.hidden = false;
+      if (findInput.value) void runSearch();
+    }
+    findInput.focus();
+    findInput.select();
+  }
+
+  function closeFind(): void {
+    if (findBar.hidden) return;
+    findBar.hidden = true;
+    findToken++;
+    clearTimeout(searchTimer);
+    searching = false;
+    revealPending = false;
+    setHits([]);
+    updateCount();
+    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+    returnFocus = null;
+  }
+
+  d.listen(findInput, 'input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => void runSearch(), 150);
+  });
+  d.listen(findBar, 'keydown', ((e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeFind();
+    } else if (e.key === 'Enter' && e.target === findInput) {
+      e.preventDefault();
+      if (searchTimer !== undefined) void runSearch();
+      else step(e.shiftKey ? -1 : 1);
+    }
+  }) as EventListener);
+  d.listen(findBar, 'fp-escape', () => closeFind());
+
+  let hovered = false;
+  d.listen(container, 'pointerenter', () => (hovered = true));
+  d.listen(container, 'pointerleave', () => (hovered = false));
+  d.listen(
+    window,
+    'keydown',
+    ((e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'f')
+        return;
+      const root = container.getRootNode();
+      const host = root instanceof ShadowRoot ? root.host : container;
+      if (!hovered && !host.matches(':focus-within')) return;
+      e.preventDefault();
+      openFind();
+    }) as EventListener,
+    true,
+  );
+
+  // Toggles the class pdf.js uses to grow endOfContent while a drag-select is in progress.
+  d.listen(scroller, 'pointerdown', ((e: PointerEvent) => {
+    (e.target as Element).closest?.('.fp-pdf-text')?.classList.add('is-selecting');
+  }) as EventListener);
+  d.listen(window, 'pointerup', () => {
+    for (const p of pages) p.textEl?.classList.remove('is-selecting');
+  });
+  d.add(() => {
+    findToken++;
+    clearTimeout(searchTimer);
+  });
 
   const pageOf = (target: Element): PageSlot | undefined =>
     pages[Number((target as HTMLElement).dataset.page) - 1];
@@ -284,7 +600,7 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
     rerender();
   };
 
-  container.append(scroller);
+  container.append(scroller, findBar);
 
   // Size against the real layout, which only exists once we are in the DOM.
   scale = fitWidth();
@@ -326,6 +642,7 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
   return {
     element: scroller,
     pageCount: total,
+    actions: [{ id: 'find', label: 'Find in document', icon: 'search', run: openFind }],
     zoomIn: manual(() => setScale(scale * 1.25)),
     zoomOut: manual(() => setScale(scale / 1.25)),
     zoomReset: () => {

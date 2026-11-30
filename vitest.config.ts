@@ -7,6 +7,7 @@ export default defineConfig({
     // magnitude cheaper to boot than a real browser and covers all of it.
     environment: 'happy-dom',
     include: ['test/**/*.test.ts'],
+    exclude: ['test/browser/**'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

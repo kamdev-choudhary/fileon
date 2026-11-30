@@ -115,6 +115,22 @@ group('modal inside a host modal', () => {
     expect(host.dismissed).not.toHaveBeenCalled();
   });
 
+  it('hands Escape to an inner overlay that owns it instead of closing', () => {
+    open();
+    const bar = document.createElement('div');
+    bar.setAttribute('data-fp-escape', '');
+    const onEscape = vi.fn();
+    bar.addEventListener('fp-escape', onEscape);
+    modal.shadowRoot!.append(bar);
+    bar.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+    );
+    bar.remove();
+    expect(onEscape).toHaveBeenCalledOnce();
+    expect(modal.open).toBe(true);
+    expect(host.dismissed).not.toHaveBeenCalled();
+  });
+
   it('restores focus to the host modal on close', () => {
     open();
     modal.close();

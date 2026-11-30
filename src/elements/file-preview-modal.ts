@@ -266,13 +266,20 @@ export class FilePreviewModalElement extends HTMLElement {
           // a host modal's Escape handler never sees it.
           e.preventDefault();
           e.stopPropagation();
-          this.close();
+          // An open overlay inside the preview (e.g. the PDF find bar) dismisses first.
+          const owner = e
+            .composedPath()
+            .find(
+              (n): n is HTMLElement => n instanceof HTMLElement && n.hasAttribute('data-fp-escape'),
+            );
+          if (owner) owner.dispatchEvent(new Event('fp-escape'));
+          else this.close();
           return;
         }
         // Don't hijack arrows while the user is typing in a field (the page
         // number box, or the font viewer's editable specimen).
-        const active = this.shadowRoot?.activeElement ?? null;
-        const deep = active?.shadowRoot?.activeElement ?? active;
+        let deep = this.shadowRoot?.activeElement ?? null;
+        while (deep?.shadowRoot?.activeElement) deep = deep.shadowRoot.activeElement;
         if (deep && /^(INPUT|TEXTAREA|SELECT)$/.test(deep.tagName)) return;
         if (deep instanceof HTMLElement && deep.isContentEditable) return;
 

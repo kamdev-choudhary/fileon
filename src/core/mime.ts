@@ -48,6 +48,8 @@ export interface FileTypeDescriptor {
   kind: FileKind;
   lang: string | undefined;
   size: number | undefined;
+  /** Extension implied by the file's bytes, set only when they overrode the name. */
+  detected?: string | undefined;
 }
 
 /** What {@link sniff} can conclude from leading bytes alone. */
@@ -381,6 +383,7 @@ export function describe({
   let kind: FileKind = fromExt?.kind ?? Kind.UNKNOWN;
   let resolvedMime: string = fromExt?.mime ?? declared ?? 'application/octet-stream';
   let lang: string | undefined = fromExt?.lang;
+  let detected: string | undefined;
 
   if (sniffed && !sniffed.zip) {
     // Bytes beat the extension: a ".txt" that is really a PDF renders as a PDF.
@@ -388,6 +391,7 @@ export function describe({
       kind = sniffed.kind;
       resolvedMime = sniffed.mime;
       lang = undefined;
+      if (sniffed.ext !== ext) detected = sniffed.ext;
     }
   } else if (sniffed?.zip && !fromExt) {
     // A ZIP with an unknown extension is just an archive.
@@ -422,6 +426,7 @@ export function describe({
     kind,
     lang,
     size,
+    ...(detected ? { detected } : {}),
   };
 }
 

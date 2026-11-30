@@ -59,6 +59,20 @@ jobs:
           pnpm dlx @arethetypeswrong/cli --pack --profile node16
           --ignore-rules cjs-resolves-to-esm
 
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:browser
+
   matrix:
     # The library ships to browsers, but contributors and CI build it on Node,
     # so the supported Node range has to actually work.

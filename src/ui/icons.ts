@@ -17,6 +17,9 @@ export const icons = {
   ),
   prev: svg('<path d="m15 5-7 7 7 7"/>'),
   next: svg('<path d="m9 5 7 7-7 7"/>'),
+  up: svg('<path d="m5 15 7-7 7 7"/>'),
+  down: svg('<path d="m5 9 7 7 7-7"/>'),
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
   retry: svg('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>'),
   copy: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'),
   wrap: svg(
@@ -26,6 +29,10 @@ export const icons = {
   file: svg(
     '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
   ),
+  folder: svg(
+    '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  ),
+  back: svg('<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>'),
   alert: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.3"/>'),
   fullscreen: svg(
     '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>',

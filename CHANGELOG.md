@@ -8,6 +8,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **The pdf.js worker ships as its own file.** Library mode used to inline it into
+  a chunk as a 1.7 MB base64 string, which every PDF preview downloaded and
+  parsed, and which strict Content-Security-Policy setups blocked. It is now
+  `dist/chunks/pdf.worker.min.mjs`, referenced so Vite, webpack 5 and npm CDNs
+  serve it as an asset. If it can't be reached, the viewer falls back to a CDN
+  copy pinned to the same pdf.js version. `pdfWorkerSrc` still overrides both.
+- **Mislabelled files say what they are.** When a file's bytes overrule its
+  name, the subtitle reads "PNG, named .txt" instead of "TXT", and the
+  descriptor exposes the detected type as `detected`.
+
 - **The modal is a native `<dialog>` opened with `showModal()`.** It now renders
   in the top layer, above any `z-index` and above a host page's own modal
   `<dialog>`. The page behind is inert, and the Android back gesture closes the

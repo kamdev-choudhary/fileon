@@ -166,6 +166,8 @@ export class FilePreviewElement extends HTMLElement {
     if (!this.hasAttribute('inline') && !insideModal) {
       this.setAttribute('inline', '');
     }
+    const toolbar = this.getAttribute('toolbar');
+    this.#toolbar.classList.toggle('is-hidden', toolbar === 'false' || toolbar === 'none');
     if (this.#pendingInput !== undefined) {
       const input = this.#pendingInput;
       this.#pendingInput = undefined;
@@ -391,12 +393,13 @@ export class FilePreviewElement extends HTMLElement {
   // ------------------------------------------------------------------ load
 
   #updateSubtitle(source: Source): void {
-    this.#subtitleEl.textContent = [
-      source.ext ? source.ext.toUpperCase() : source.mime,
-      formatBytes(source.size),
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    const { detected } = source.descriptor;
+    const type = detected
+      ? `${detected.toUpperCase()}${source.ext ? `, named .${source.ext}` : ''}`
+      : source.ext
+        ? source.ext.toUpperCase()
+        : source.mime;
+    this.#subtitleEl.textContent = [type, formatBytes(source.size)].filter(Boolean).join(' · ');
   }
 
   #loadFromAttributes(): void {

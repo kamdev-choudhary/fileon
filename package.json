@@ -49,6 +49,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
     "lint": "oxlint src scripts test site/src",
     "format": "prettier --write \"**/*.{js,mjs,ts,json,md,html,css}\"",
     "format:check": "prettier --check \"**/*.{js,mjs,ts,json,md,html,css}\"",
@@ -81,9 +82,12 @@
     "pdfjs-dist": "^6.2.108"
   },
   "devDependencies": {
+    "@vitest/browser": "4.1.11",
+    "@vitest/browser-playwright": "4.1.11",
     "@vitest/coverage-v8": "^4.0.18",
     "happy-dom": "^20.0.0",
     "oxlint": "^1.46.0",
+    "playwright": "^1.65.1",
     "prettier": "^3.6.2",
     "publint": "^0.3.14",
     "typescript": "^5.9.3",

@@ -247,8 +247,11 @@ configure({
 
 ### pdf.js assets
 
-By default pdf.js pulls its worker and font data from a version-pinned CDN. That works with no
-setup, but **if you are offline, self-hosted, or run a strict CSP**, point it at local copies:
+The pdf.js worker ships inside the package as its own file, next to the code that loads it.
+Vite, webpack 5, Rollup and npm CDNs (unpkg, jsDelivr) all pick it up with no setup. If that
+file can't be reached (some dev servers move pre-bundled code), the viewer falls back to a CDN
+copy pinned to the same pdf.js version. To control the URL yourself, for example under a strict
+CSP that blocks the CDN, set it explicitly:
 
 ```js
 configure({
@@ -256,7 +259,8 @@ configure({
 });
 ```
 
-That one line works in Vite, webpack 5 and Rollup. For full offline support, also copy
+Font data (standard fonts and CJK CMaps) still loads from the version-pinned CDN by default.
+For full offline support, copy
 `node_modules/pdfjs-dist/standard_fonts/` and `cmaps/` into your public directory and set
 `pdfStandardFontDataUrl` and `pdfCMapUrl`.
 
