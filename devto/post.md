@@ -3,7 +3,7 @@ title: I built a web component that previews almost any file in the browser
 published: false
 description: PDFs, Word, Excel, PowerPoint, images, video, code and ZIPs in one custom element. About 18 kB to start, nothing uploaded, no framework required.
 tags: webdev, javascript, webcomponents, opensource
-cover_image: https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/00-cover.png
+cover_image: https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/00-cover.png
 ---
 
 Every app that accepts uploads eventually gets the same ticket: _"Can users see the file before they download it?"_
@@ -20,13 +20,13 @@ openPreview('https://example.com/report.pdf');
 
 That's the whole integration for the common case. Here's what it looks like with a few different files.
 
-![An image open in the full-screen viewer, with frosted glass controls over a blurred glow of the image's own colours](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/02-modal-image.png)
+![An image open in the full-screen viewer, with frosted glass controls over a blurred glow of the image's own colours](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/02-modal-image.png)
 
-![A two-page PDF in the viewer, with page and zoom controls in a floating bar](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/03-modal-pdf.png)
+![A two-page PDF in the viewer, with page and zoom controls in a floating bar](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/03-modal-pdf.png)
 
-![A Word document converted to clean HTML, with a notice saying six formatting features were simplified](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/04-modal-word.png)
+![A Word document converted to clean HTML, with a notice saying six formatting features were simplified](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/04-modal-word.png)
 
-![A JavaScript file with syntax highlighting and line numbers](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/06-modal-code.png)
+![A JavaScript file with syntax highlighting and line numbers](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/06-modal-code.png)
 
 ## Using it
 
@@ -58,7 +58,7 @@ openPreview([fileA, fileB, fileC], { index: 1 });
 <file-preview src="/docs/handbook.pdf" bordered></file-preview>
 ```
 
-![The same component embedded inline in a page, with a list of sample files beside it](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/11-inline.png)
+![The same component embedded inline in a page, with a list of sample files beside it](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/11-inline.png)
 
 **In React** (or Vue, Svelte, Angular) there's no wrapper package. It's a custom element, so you assign the file as a property:
 
@@ -88,7 +88,7 @@ openPreview({
 
 ## What it reads
 
-![A table of supported formats, each with its extensions, the first bytes that identify it, the engine that renders it, and how faithful the preview is](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/10-formats.png)
+![A table of supported formats, each with its extensions, the first bytes that identify it, the engine that renders it, and how faithful the preview is](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/10-formats.png)
 
 Images, PDF, video and audio render exactly. CSV, TSV and modern `.xlsx` spreadsheets open as a grid with no extra dependencies, as do code (highlighted), Markdown (sanitised), JSON (pretty-printed), ZIP (as a file listing) and fonts (as a live specimen).
 
@@ -110,13 +110,13 @@ File extensions lie. Servers send the wrong `Content-Type`. Users rename things.
 
 fileon checks a file's first bytes (its "magic numbers") before trusting the extension, and the extension before trusting the server. A PDF always starts with `%PDF`, a PNG with `89 50 4E 47`, every `.docx`, `.xlsx` and `.zip` with `PK`. So a PNG named `notes.txt` still opens as an image:
 
-![A PNG file named actually-an-image.txt, correctly shown as an image](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/09-mislabelled.png)
+![A PNG file named actually-an-image.txt, correctly shown as an image](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/09-mislabelled.png)
 
 ### 3. Failures are part of the design
 
 A preview component spends a surprising amount of its life on files that are missing, blocked, corrupt, encrypted or too big. Each failure gets a typed code (`CORS`, `HTTP`, `PASSWORD`, `TOO_LARGE`, `DECODE` and so on), a message in plain language, and only the recovery actions that can actually help:
 
-![A cross-origin error with three recovery buttons: try again, open in a new tab, and open in the Office viewer](https://raw.githubusercontent.com/kamdev-choudhary/fileon/main/devto/images/08-error-cors.png)
+![A cross-origin error with three recovery buttons: try again, open in a new tab, and open in the Office viewer](https://raw.githubusercontent.com/kamdev-choudhary/fileon/dc7bc85687d3b3af8c50759818119a596741b8bc/devto/images/08-error-cors.png)
 
 Your code can branch on the code instead of parsing message text:
 
