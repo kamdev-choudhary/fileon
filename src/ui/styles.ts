@@ -385,6 +385,8 @@ export const css: string = `
   transition: opacity 0.18s;
 }
 .fp-controls.is-hidden { display: none; }
+.fp-pillactions { display: flex; align-items: center; gap: 2px; }
+.fp-pillactions:empty { display: none; }
 .fp-controls .fp-tool { height: 30px; min-width: 30px; color: inherit; }
 .fp-controls .fp-tool:hover:not(:disabled) {
   background: var(--fp-controls-hover, var(--fp-bg-sunken));

@@ -8,6 +8,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **In the modal, Download moved to the bottom pill.** The top bar keeps the
+  file's name and its viewer tools; the pill now appears for every file, even
+  ones without page or zoom controls. Inline previews keep Download in their
+  toolbar.
+- **Clicking the empty area around a file closes the modal**, as in Drive. A
+  drag that ends there, a click on a scrollbar, or a click while text is
+  selected does not close it.
 - **The pdf.js worker ships as its own file.** Library mode used to inline it into
   a chunk as a 1.7 MB base64 string, which every PDF preview downloaded and
   parsed, and which strict Content-Security-Policy setups blocked. It is now

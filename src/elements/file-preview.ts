@@ -31,6 +31,10 @@ export interface ErrorDetail {
 
 const sheet = makeStyles(css);
 
+/** Empty canvas around the file: a click here closes the modal. */
+const BACKDROP =
+  '.fp-stage-host, .fp-stage, .fp-loading, .fp-viewport--center, .fp-viewport--doc, .fp-pdf';
+
 /** How long the modal's image/video chrome stays up without input. */
 const IDLE_MS = 2800;
 
@@ -56,6 +60,7 @@ export class FilePreviewElement extends HTMLElement {
   readonly #stageHost: HTMLElement;
   readonly #stage: HTMLElement;
   readonly #controls: HTMLElement;
+  readonly #pillActions: HTMLElement;
   readonly #toolbar: HTMLElement;
   readonly #leadSlot: HTMLElement;
   readonly #titleEl: HTMLElement;
@@ -123,10 +128,13 @@ export class FilePreviewElement extends HTMLElement {
 
     // Page and zoom controls float over the content in a bottom-centre pill
     // rather than competing with the filename for room in the top bar.
+    this.#pillActions = el('div', { class: 'fp-pillactions' });
     this.#controls = el('div', { class: 'fp-controls', part: 'controls' }, [
       this.#pageGroup,
       el('div', { class: 'fp-sep fp-sep--controls' }),
       this.#zoomGroup,
+      el('div', { class: 'fp-sep fp-sep--actions' }),
+      this.#pillActions,
     ]);
 
     this.#stage = el('div', { class: 'fp-stage', part: 'content' });
@@ -143,6 +151,39 @@ export class FilePreviewElement extends HTMLElement {
     for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) {
       this.addEventListener(type, wake, { passive: true });
     }
+
+    this.#closeOnBackdropClick();
+  }
+
+  /**
+   * In the modal, a deliberate click on the empty canvas closes it, like Drive.
+   * Not a drag that ends there, not a scrollbar, not while text is selected.
+   */
+  #closeOnBackdropClick(): void {
+    let start: { x: number; y: number } | null = null;
+    const onBackdrop = (e: MouseEvent): boolean => {
+      const t = e.composedPath()[0];
+      if (!(t instanceof HTMLElement) || t.getRootNode() !== this.shadowRoot) return false;
+      if (!t.matches(BACKDROP)) return false;
+      // Scrollbars belong to the scroller itself; only its client box is canvas.
+      const r = t.getBoundingClientRect();
+      return (
+        e.clientX - r.left - t.clientLeft < t.clientWidth &&
+        e.clientY - r.top - t.clientTop < t.clientHeight
+      );
+    };
+    this.#stageHost.addEventListener('pointerdown', (e) => {
+      // Read the selection now: pressing on the canvas clears it before `click`.
+      const selecting = getSelection()?.isCollapsed === false;
+      start = e.button === 0 && !selecting && onBackdrop(e) ? { x: e.clientX, y: e.clientY } : null;
+    });
+    this.#stageHost.addEventListener('click', (e) => {
+      const from = start;
+      start = null;
+      if (!from || this.getAttribute('chrome') !== 'modal') return;
+      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > 6 || !onBackdrop(e)) return;
+      this.dispatchEvent(new CustomEvent('fp-close', { bubbles: true, composed: true }));
+    });
   }
 
   /** Show the chrome again, and hide it after a quiet spell when immersive. */
@@ -325,6 +366,7 @@ export class FilePreviewElement extends HTMLElement {
       );
     }
 
+    this.#pillActions.replaceChildren();
     if (!this.#source) {
       this.#zoomGroup.style.display = 'none';
       this.#pageGroup.style.display = 'none';
@@ -373,21 +415,28 @@ export class FilePreviewElement extends HTMLElement {
     }
 
     if (this.getAttribute('download') !== 'false') {
-      frag.push(tool('download', 'Download', () => this.download()));
+      const download = tool('download', 'Download', () => this.download());
+      // The modal keeps the top bar for identity; actions on the file sit in the pill.
+      if (this.getAttribute('chrome') === 'modal') this.#pillActions.append(download);
+      else frag.push(download);
     }
 
     if (frag.length) this.#actionsHost.append(...frag);
     this.#syncControlsVisibility();
   }
 
-  /** Hide the floating pill entirely when neither group has anything to show. */
+  /** Hide the floating pill entirely when no group has anything to show. */
   #syncControlsVisibility(): void {
     const pages = this.#pageGroup.style.display !== 'none';
     const zoom = this.#zoomGroup.style.display !== 'none';
-    this.#controls.classList.toggle('is-hidden', !pages && !zoom);
+    const actions = this.#pillActions.childElementCount > 0;
+    this.#controls.classList.toggle('is-hidden', !pages && !zoom && !actions);
     this.#controls
       .querySelector('.fp-sep--controls')
       ?.classList.toggle('is-hidden', !(pages && zoom));
+    this.#controls
+      .querySelector('.fp-sep--actions')
+      ?.classList.toggle('is-hidden', !((pages || zoom) && actions));
   }
 
   // ------------------------------------------------------------------ load
