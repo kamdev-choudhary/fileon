@@ -223,6 +223,24 @@ group('attachZoomPan', () => {
     expect(seen).toEqual([{ transform: 'scale(2)', zoomed: true }]);
   });
 
+  it('zooms with a two-finger pinch', () => {
+    const { viewport, content } = setup();
+    const z = attachZoomPan(viewport, content);
+    const touch = (type: string, pointerId: number, clientX: number) =>
+      viewport.dispatchEvent(
+        new PointerEvent(type, { pointerId, pointerType: 'touch', clientX, clientY: 0 }),
+      );
+
+    touch('pointerdown', 1, 100);
+    touch('pointerdown', 2, 200);
+    touch('pointermove', 2, 300);
+    expect(z.getScale()).toBeCloseTo(2);
+
+    touch('pointerup', 2, 300);
+    touch('pointermove', 1, 50);
+    expect(z.getScale()).toBeCloseTo(2);
+  });
+
   it('stops responding after destroy', () => {
     const { viewport, content } = setup();
     const onChange = vi.fn();

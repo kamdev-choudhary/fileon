@@ -49,6 +49,37 @@ group('<file-preview-modal>', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('re-emits viewer events once, however often it is re-attached', () => {
+    modal = new FilePreviewModalElement();
+    document.body.append(modal);
+    modal.remove();
+    document.body.append(modal);
+    modal.remove();
+    document.body.append(modal);
+
+    const onError = vi.fn();
+    modal.addEventListener('fp-error', onError);
+    modal.preview.dispatchEvent(new CustomEvent('fp-error', { detail: {} }));
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('closes when removed while open, so the next show() opens it again', () => {
+    modal = new FilePreviewModalElement();
+    document.body.append(modal);
+    const onClose = vi.fn();
+    modal.addEventListener('fp-close', onClose);
+    modal.show(file());
+
+    modal.remove();
+    expect(modal.open).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
+
+    const showModal = vi.spyOn(dialogOf(modal), 'showModal');
+    modal.show(file());
+    expect(showModal).toHaveBeenCalledOnce();
+    expect(modal.open).toBe(true);
+  });
+
   it('names the dialog after the file, unless the host is labelled', () => {
     modal = new FilePreviewModalElement();
     document.body.append(modal);

@@ -15,6 +15,15 @@ interface PageSlot {
   canvas: HTMLCanvasElement | null;
   task: PdfRenderTask | null;
   rendered: boolean;
+  /** Bumped on eviction so a late render knows it is stale. */
+  gen: number;
+}
+
+/** Zeroing the size frees the bitmap now instead of at GC (matters on iOS). */
+function freeCanvas(canvas: HTMLCanvasElement): void {
+  canvas.width = 0;
+  canvas.height = 0;
+  canvas.remove();
 }
 
 /**
@@ -131,7 +140,7 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
     const wrap = el('div', { class: 'fp-pdf-page', dataset: { page: String(n) } }, [
       el('div', { class: 'fp-pdf-page-num', text: String(n) }),
     ]);
-    pages.push({ n, wrap, canvas: null, task: null, rendered: false });
+    pages.push({ n, wrap, canvas: null, task: null, rendered: false, gen: 0 });
     scroller.append(wrap);
   }
 
@@ -148,6 +157,7 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
     if (!p) return;
     if (p.rendered || signal.aborted) return;
     p.rendered = true; // claim it early so the observer cannot double-fire
+    const gen = p.gen;
     try {
       const page = await doc.getPage(p.n);
       const viewport = page.getViewport({ scale: scale * (globalThis.devicePixelRatio || 1) });
@@ -161,12 +171,16 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
       // context is the deprecated path.
       p.task = page.render({ canvas, viewport });
       await p.task.promise;
-      if (signal.aborted) return;
+      if (signal.aborted || gen !== p.gen) {
+        freeCanvas(canvas);
+        return;
+      }
       p.canvas?.remove();
       p.canvas = canvas;
       p.wrap.style.height = '';
       p.wrap.prepend(canvas);
     } catch (err) {
+      if (gen !== p.gen) return;
       if (err instanceof Error && err.name === 'RenderingCancelledException') {
         p.rendered = false;
         return;
@@ -178,32 +192,65 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
     }
   }
 
+  /** Free off-screen canvases; iOS Safari caps total canvas memory. */
+  const evictPage = (p: PageSlot, keepHeight: boolean): void => {
+    p.gen++;
+    p.task?.cancel?.();
+    p.task = null;
+    if (p.canvas) {
+      if (keepHeight) p.wrap.style.height = `${p.wrap.offsetHeight}px`;
+      freeCanvas(p.canvas);
+      p.canvas = null;
+    }
+    p.rendered = false;
+  };
+
+  const pageOf = (target: Element): PageSlot | undefined =>
+    pages[Number((target as HTMLElement).dataset.page) - 1];
+
+  // Render inside the 200% margin, evict outside it.
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        const p = pages[Number((entry.target as HTMLElement).dataset.page) - 1];
+        const p = pageOf(entry.target);
         if (!p) continue;
-        if (entry.isIntersecting) {
-          renderPage(p);
-          // Track the page most in view for the toolbar counter.
-          if (entry.intersectionRatio > 0.5 && p.n !== currentPage) {
-            currentPage = p.n;
-            pageListener?.(currentPage, total);
-          }
-        }
+        if (entry.isIntersecting) void renderPage(p);
+        else if (p.rendered) evictPage(p, true);
       }
     },
-    { root: scroller, rootMargin: '200% 0px', threshold: [0, 0.5, 1] },
+    { root: scroller, rootMargin: '200% 0px' },
   );
   d.add(() => io.disconnect());
 
+  // Current page = most visible page. Separate observer: no prefetch margin.
+  const visibleHeight = new Map<number, number>();
+  const tracker = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const p = pageOf(entry.target);
+        if (!p) continue;
+        if (entry.isIntersecting) visibleHeight.set(p.n, entry.intersectionRect.height);
+        else visibleHeight.delete(p.n);
+      }
+      let best = currentPage;
+      let bestHeight = visibleHeight.get(currentPage) ?? -1;
+      for (const [n, h] of visibleHeight) {
+        if (h > bestHeight + 0.5) {
+          best = n;
+          bestHeight = h;
+        }
+      }
+      if (best !== currentPage) {
+        currentPage = best;
+        pageListener?.(currentPage, total);
+      }
+    },
+    { root: scroller, threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+  );
+  d.add(() => tracker.disconnect());
+
   const rerender = () => {
-    for (const p of pages) {
-      p.task?.cancel?.();
-      p.canvas?.remove();
-      p.canvas = null;
-      p.rendered = false;
-    }
+    for (const p of pages) evictPage(p, false);
     sizePlaceholders();
     // Repaint whatever is on screen right now.
     for (const p of pages) {
@@ -226,7 +273,10 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
   // Size against the real layout, which only exists once we are in the DOM.
   scale = fitWidth();
   sizePlaceholders();
-  for (const p of pages) io.observe(p.wrap);
+  for (const p of pages) {
+    io.observe(p.wrap);
+    tracker.observe(p.wrap);
+  }
 
   const ro = new ResizeObserver(() => {
     // Only refit while the user has not taken manual control of zoom.

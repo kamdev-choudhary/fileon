@@ -337,6 +337,9 @@ export const css: string = `
 .fp-viewport--center.is-overflow-y { align-items: flex-start; }
 .fp-viewport--center.is-zoomed { cursor: grab; }
 .fp-viewport--center.is-panning { cursor: grabbing; }
+/* Pinch is handled in JS; stop the browser zooming the whole page instead. */
+.fp-viewport--center:has(> .fp-image) { touch-action: pan-x pan-y; }
+.fp-viewport--center.is-zoomed:has(> .fp-image) { touch-action: none; }
 .fp-viewport--doc { padding: 24px 16px 48px; }
 .fp-viewport--text { padding: 0; background: var(--fp-bg); }
 .fp-viewport--sheet { display: flex; flex-direction: column; padding: 0; background: var(--fp-bg); }

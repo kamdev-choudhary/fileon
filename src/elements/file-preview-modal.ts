@@ -119,9 +119,8 @@ export class FilePreviewModalElement extends HTMLElement {
     for (const type of ISOLATED_EVENTS) {
       this.addEventListener(type, isolate, { passive: true });
     }
-  }
 
-  connectedCallback(): void {
+    // In the constructor, not connectedCallback, so re-attaching never duplicates them.
     this.#backdrop.addEventListener('click', () => this.close());
     this.#preview.addEventListener('fp-close', () => this.close());
     // Re-emit viewer events from the modal so callers can listen in one place.
@@ -133,6 +132,8 @@ export class FilePreviewModalElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    // A stale `open` would make the next show() skip showModal().
+    if (this.open) this.close();
     this.#release();
   }
 

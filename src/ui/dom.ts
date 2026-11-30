@@ -163,8 +163,38 @@ export function attachZoomPan(
     { passive: false },
   );
 
+  // Two-finger pinch, tracked through pointer events.
+  const touches = new Map<number, { x: number; y: number }>();
+  let pinchDist = 0;
+  let pinchScale = 1;
+  const spread = (): { dist: number; mid: { x: number; y: number } } | null => {
+    const [a, b] = [...touches.values()];
+    if (!a || !b) return null;
+    return {
+      dist: Math.hypot(a.x - b.x, a.y - b.y),
+      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    };
+  };
+  const dropTouch = ((e: PointerEvent) => {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinchDist = 0;
+  }) as EventListener;
+  d.listen(viewport, 'pointerup', dropTouch);
+  d.listen(viewport, 'pointercancel', dropTouch);
+
   d.listen(viewport, 'pointerdown', ((e: PointerEvent) => {
-    if (e.button !== 0 || scale <= 1.001) return;
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const s = touches.size === 2 ? spread() : null;
+      if (s && s.dist > 0) {
+        pinchDist = s.dist;
+        pinchScale = scale;
+        panning = false;
+        viewport.classList.remove('is-panning');
+        return;
+      }
+    }
+    if (e.button !== 0 || scale <= 1.001 || pinchDist) return;
     panning = true;
     startX = e.clientX;
     startY = e.clientY;
@@ -175,6 +205,12 @@ export function attachZoomPan(
   }) as EventListener);
 
   d.listen(viewport, 'pointermove', ((e: PointerEvent) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinchDist) {
+      const s = spread();
+      if (s) apply(pinchScale * (s.dist / pinchDist), s.mid);
+      return;
+    }
     if (!panning) return;
     viewport.scrollLeft = scrollX - (e.clientX - startX);
     viewport.scrollTop = scrollY - (e.clientY - startY);

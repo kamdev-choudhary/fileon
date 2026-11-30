@@ -1,31 +1,22 @@
 import { el, disposer } from '../ui/dom.js';
-import { PreviewError, dependencyError } from '../core/errors.js';
+import { PreviewError } from '../core/errors.js';
 import { formatBytes, extensionOf } from '../core/mime.js';
+import { listZip } from '../core/zip.js';
+import type { ZipEntry } from '../core/zip.js';
 import type { ViewerContext, ViewerInstance } from '../core/registry.js';
 
-/**
- * ZIP archives — a browsable file tree rather than a blank "cannot preview".
- * JSZip is already a dependency for pptx, so this costs nothing extra.
- */
+/** ZIP archives — a browsable file list rather than a blank "cannot preview". */
 export default async function archiveViewer(ctx: ViewerContext): Promise<ViewerInstance> {
   const { source, container, signal } = ctx;
   const d = disposer();
 
-  ctx.setStatus('Loading archive reader…');
-  let JSZip: typeof import('jszip');
-  try {
-    ({ default: JSZip } = await import('jszip'));
-  } catch (err) {
-    throw dependencyError('jszip', err);
-  }
-
   ctx.setStatus('Downloading…');
-  const buf = await source.arrayBuffer({ signal, onProgress: ctx.setProgress });
+  const blob = await source.toBlob({ signal, onProgress: ctx.setProgress });
   if (signal.aborted) throw new DOMException('aborted', 'AbortError');
 
-  let zip: import('jszip');
+  let all: ZipEntry[];
   try {
-    zip = await JSZip.loadAsync(buf);
+    all = await listZip(blob);
   } catch (err) {
     throw new PreviewError('DECODE', 'This archive could not be opened.', {
       cause: err,
@@ -33,9 +24,7 @@ export default async function archiveViewer(ctx: ViewerContext): Promise<ViewerI
     });
   }
 
-  const entries = Object.values(zip.files)
-    .filter((f) => !f.dir)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const entries = all.filter((f) => !f.dir).sort((a, b) => a.name.localeCompare(b.name));
 
   if (!entries.length) {
     throw new PreviewError('EMPTY', 'This archive is empty.');
@@ -45,10 +34,7 @@ export default async function archiveViewer(ctx: ViewerContext): Promise<ViewerI
   let totalUncompressed = 0;
 
   for (const entry of entries) {
-    // `_data` is internal to JSZip but the only place the uncompressed size
-    // lives for a file that has not been decompressed yet.
-    const size =
-      (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize ?? 0;
+    const size = entry.size;
     totalUncompressed += size;
     const depth = entry.name.split('/').length - 1;
     const base = entry.name.slice(entry.name.lastIndexOf('/') + 1);
