@@ -126,6 +126,7 @@ export default async function imageViewer(ctx: ViewerContext): Promise<ViewerIns
     zoomReset: zoom.zoomReset,
     onZoomChange: (cb) => {
       zoomListener = cb;
+      cb(zoom.getScale());
     },
     destroy: () => d.run(),
   };

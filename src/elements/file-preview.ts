@@ -579,6 +579,8 @@ export class FilePreviewElement extends HTMLElement {
 
     const hasZoom = typeof inst.zoomIn === 'function';
     this.#zoomGroup.style.display = hasZoom ? 'flex' : 'none';
+    // A new viewer starts at 100% until it reports otherwise; never show the last file's zoom.
+    this.#zoomLabel.textContent = '100%';
     if (hasZoom) {
       inst.onZoomChange?.((scale: number) => {
         this.#zoomLabel.textContent = `${Math.round(scale * 100)}%`;
