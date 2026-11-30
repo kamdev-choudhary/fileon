@@ -1,113 +1,108 @@
 /*
- * Starlight retheme.
- *
- * Indigo leads, with a jade second. Beyond those, each file category owns a
- * hue — and because the library's whole job is turning a dozen unrelated
- * formats into one reading surface, those category hues are the brand: they
- * colour the format grid, the extension chips and the sample switcher.
+ * Starlight retheme: a cool light table with graphite ink. Cobalt carries
+ * links and focus; highlighter yellow marks signature bytes and nothing else.
+ * Each file category owns a hue, reused wherever a format appears.
  */
 
 :root {
-  --fo-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
-  --fo-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fo-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fo-display: 'Martian Mono', ui-monospace, monospace;
+  --fo-sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fo-mono: 'Martian Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --sl-font: var(--fo-sans);
   --sl-font-mono: var(--fo-mono);
 }
 
-/* ---- dark, which is Starlight's default ------------------------------- */
+/* ---- dark, Starlight's default ---------------------------------------- */
 
 :root {
-  --fo-indigo: #8b7cf0;
-  --fo-indigo-lift: #a394ff;
-  --fo-jade: #2dd4bf;
+  --fo-paper: #0e1115;
+  --fo-sheet: #151920;
+  --fo-sheet-2: #1b2029;
+  --fo-ink: #e7eaee;
+  --fo-dim: #a0a8b4;
+  --fo-faint: #6f7783;
+  --fo-rule: #262c35;
+  --fo-rule-soft: #1c2129;
+  --fo-cobalt: #7ea6ff;
+  --fo-mark: #f5c518;
+  --fo-mark-ink: #1a1500;
 
-  --fo-bg: #0b0c12;
-  --fo-surface: #14161f;
-  --fo-raised: #1a1d28;
-  --fo-line: #262a39;
-  --fo-line-soft: #1d2029;
-  --fo-ink: #e9ebf3;
-  --fo-dim: #a0a7bd;
-  --fo-faint: #727a92;
-
-  --cat-doc: #8b7cf0;
+  --cat-doc: #9d8ff5;
   --cat-sheet: #2dd4bf;
   --cat-image: #f0709f;
-  --cat-media: #e5953f;
-  --cat-code: #6098ff;
-  --cat-archive: #99a1b8;
-  --cat-font: #b18cff;
+  --cat-media: #f0a050;
+  --cat-code: #6fa3ff;
+  --cat-archive: #a9b1c2;
+  --cat-font: #b99bff;
 
-  --sl-color-accent-low: #241f4a;
-  --sl-color-accent: #5b4bdb;
-  --sl-color-accent-high: #c0b6ff;
+  --sl-color-accent-low: #142046;
+  --sl-color-accent: #3d6cf0;
+  --sl-color-accent-high: #cfdcff;
   --sl-color-white: #ffffff;
-  --sl-color-gray-1: #e9ebf3;
-  --sl-color-gray-2: #c2c7d6;
-  --sl-color-gray-3: #8b93a8;
-  --sl-color-gray-4: #5a6076;
-  --sl-color-gray-5: #383d4d;
-  --sl-color-gray-6: #262a39;
-  --sl-color-gray-7: #181b24;
-  --sl-color-black: #0b0c12;
+  --sl-color-gray-1: #e7eaee;
+  --sl-color-gray-2: #c3c9d2;
+  --sl-color-gray-3: #8d95a2;
+  --sl-color-gray-4: #5a626e;
+  --sl-color-gray-5: #39404b;
+  --sl-color-gray-6: #262c35;
+  --sl-color-gray-7: #171b21;
+  --sl-color-black: #0e1115;
 
-  --sl-color-bg: var(--fo-bg);
-  --sl-color-bg-nav: color-mix(in srgb, var(--fo-bg) 82%, transparent);
-  --sl-color-bg-sidebar: var(--fo-bg);
-  --sl-color-bg-inline-code: #1f2330;
-  --sl-color-text-accent: #a394ff;
-  --sl-color-hairline-light: #2b3042;
-  --sl-color-hairline: #1f2330;
-  --sl-color-hairline-shade: #16192250;
+  --sl-color-bg: var(--fo-paper);
+  --sl-color-bg-nav: color-mix(in srgb, var(--fo-paper) 80%, transparent);
+  --sl-color-bg-sidebar: var(--fo-paper);
+  --sl-color-bg-inline-code: #1d232c;
+  --sl-color-text-accent: var(--fo-cobalt);
+  --sl-color-hairline-light: #2a313b;
+  --sl-color-hairline: #1f252d;
+  --sl-color-hairline-shade: #0a0c1080;
 }
 
 /* ---- light ------------------------------------------------------------ */
 
 :root[data-theme='light'] {
-  --fo-indigo: #5b4bdb;
-  --fo-indigo-lift: #4a3bc4;
-  --fo-jade: #0d9488;
-
-  --fo-bg: #f6f6fb;
-  --fo-surface: #ffffff;
-  --fo-raised: #eeeef6;
-  --fo-line: #e2e3ee;
-  --fo-line-soft: #ecedf5;
-  --fo-ink: #15161f;
-  --fo-dim: #565b70;
-  --fo-faint: #868ca2;
+  --fo-paper: #eef0f3;
+  --fo-sheet: #ffffff;
+  --fo-sheet-2: #f6f7f9;
+  --fo-ink: #14171c;
+  --fo-dim: #4f5662;
+  --fo-faint: #7d8491;
+  --fo-rule: #d5dae1;
+  --fo-rule-soft: #e3e7ec;
+  --fo-cobalt: #1d4ed8;
+  --fo-mark: #ffd43b;
+  --fo-mark-ink: #14171c;
 
   --cat-doc: #5b4bdb;
-  --cat-sheet: #0d9488;
-  --cat-image: #c9256b;
-  --cat-media: #c2620a;
-  --cat-code: #2563eb;
-  --cat-archive: #5c6478;
+  --cat-sheet: #0d8a7f;
+  --cat-image: #c4225f;
+  --cat-media: #b8560a;
+  --cat-code: #1d4ed8;
+  --cat-archive: #586174;
   --cat-font: #7c3aed;
 
-  --sl-color-accent-low: #e3e0fb;
-  --sl-color-accent: #5b4bdb;
-  --sl-color-accent-high: #2b2275;
-  --sl-color-white: #15161f;
-  --sl-color-gray-1: #1d1f2a;
-  --sl-color-gray-2: #3e4253;
-  --sl-color-gray-3: #686e82;
-  --sl-color-gray-4: #9196a7;
-  --sl-color-gray-5: #c7cad6;
-  --sl-color-gray-6: #e2e3ee;
-  --sl-color-gray-7: #f1f1f7;
-  --sl-color-black: #f6f6fb;
+  --sl-color-accent-low: #dce6ff;
+  --sl-color-accent: #1d4ed8;
+  --sl-color-accent-high: #0f2a80;
+  --sl-color-white: #14171c;
+  --sl-color-gray-1: #1b1f26;
+  --sl-color-gray-2: #39404b;
+  --sl-color-gray-3: #5f6672;
+  --sl-color-gray-4: #8d939e;
+  --sl-color-gray-5: #c5cbd3;
+  --sl-color-gray-6: #d5dae1;
+  --sl-color-gray-7: #e6e9ed;
+  --sl-color-black: #eef0f3;
 
-  --sl-color-bg: var(--fo-bg);
-  --sl-color-bg-nav: color-mix(in srgb, var(--fo-bg) 82%, transparent);
-  --sl-color-bg-sidebar: var(--fo-bg);
-  --sl-color-bg-inline-code: #edecf8;
-  --sl-color-text-accent: #4a3bc4;
-  --sl-color-hairline-light: #e2e3ee;
-  --sl-color-hairline: #ecedf5;
-  --sl-color-hairline-shade: #e2e3ee80;
+  --sl-color-bg: var(--fo-paper);
+  --sl-color-bg-nav: color-mix(in srgb, var(--fo-paper) 82%, transparent);
+  --sl-color-bg-sidebar: var(--fo-paper);
+  --sl-color-bg-inline-code: #e2e7ef;
+  --sl-color-text-accent: var(--fo-cobalt);
+  --sl-color-hairline-light: #d5dae1;
+  --sl-color-hairline: #e3e7ec;
+  --sl-color-hairline-shade: #d5dae180;
 }
 
 /* ---- typography -------------------------------------------------------- */
@@ -115,11 +110,17 @@
 .sl-markdown-content h1,
 .sl-markdown-content h2,
 .sl-markdown-content h3,
-.sl-markdown-content h4,
-.content-panel h1,
-.site-title {
+.content-panel h1 {
   font-family: var(--fo-display);
-  letter-spacing: -0.028em;
+  font-stretch: 78%;
+  font-variation-settings: 'wdth' 78;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.sl-markdown-content h4 {
+  font-family: var(--fo-sans);
+  font-weight: 700;
 }
 
 .sl-markdown-content h2 {
@@ -129,35 +130,104 @@
 }
 
 .site-title {
+  font-family: var(--fo-display);
+  font-stretch: 80%;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
 }
 
 header.header {
-  backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.4);
 }
 
-/* An inline-code style that reads as a token rather than a grey box. */
+/* Code reads at the same visual size as body text. */
+.sl-markdown-content code,
+.expressive-code {
+  font-stretch: 87.5%;
+}
+
 .sl-markdown-content
   :not(pre, h1, h2, h3, h4, h5, h6, .not-content *, .code *)
   > code:not(:where(.not-content *)) {
   color: var(--sl-color-text-accent);
-  border: 1px solid color-mix(in srgb, var(--fo-indigo) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fo-cobalt) 22%, transparent);
   padding: 0.12em 0.38em;
   font-weight: 500;
 }
 
-/* ---- the version badge in the header ---------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--fo-cobalt);
+  outline-offset: 2px;
+}
 
-.fo-ver {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--fo-jade) 18%, transparent);
-  color: color-mix(in srgb, var(--fo-jade) 90%, var(--fo-ink));
-  font-family: var(--fo-mono);
-  font-size: 0.68rem;
+::selection {
+  background: var(--fo-mark);
+  color: var(--fo-mark-ink);
+}
+
+/* ---- docs chrome -------------------------------------------------------- */
+
+.content-panel h1 {
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  letter-spacing: -0.045em;
+}
+.sl-markdown-content h2 {
+  font-size: 1.75rem;
+}
+.sl-markdown-content h3 {
+  font-size: 1.25rem;
+}
+
+/* Active page: a quiet tint and an accent rule, not a solid block. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: color-mix(in srgb, var(--fo-cobalt) 12%, transparent);
+  color: var(--fo-cobalt);
+  font-weight: 650;
+  box-shadow: inset 2px 0 0 var(--fo-cobalt);
+}
+.sidebar-content a {
+  border-radius: 7px;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.sidebar-content a:not([aria-current='page']):hover {
+  background: color-mix(in srgb, var(--sl-color-gray-5) 30%, transparent);
+}
+.sidebar-content summary .group-label .large {
+  font-family: var(--fo-sans);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* On this page */
+starlight-toc a[aria-current='true'] {
+  color: var(--fo-cobalt);
   font-weight: 600;
-  vertical-align: middle;
+}
+
+/* Tables read as data, not as boxes. */
+.sl-markdown-content table {
+  font-size: 0.92rem;
+}
+.sl-markdown-content :is(th, td) {
+  border-color: var(--sl-color-hairline-light);
+}
+.sl-markdown-content th {
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  font-weight: 600;
+}
+
+/* Prev / next cards */
+.pagination-links a {
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 0.15s;
+}
+.pagination-links a:hover {
+  border-color: var(--fo-cobalt);
 }

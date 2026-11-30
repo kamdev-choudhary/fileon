@@ -7,8 +7,10 @@
  * in astro.config.mjs, so the page exercises the real source rather than a
  * published build that may be a version behind.
  */
-import { configure, formatBytes, openPreview, FilePreviewElement } from 'fileon';
-import type { ChangeDetail, ErrorDetail, LoadDetail } from 'fileon';
+import { configure, describe, formatBytes, openPreview, FilePreviewElement } from 'fileon';
+import type { ChangeDetail, ErrorDetail, FileKind, LoadDetail } from 'fileon';
+import { asciiOf, matchSignature, type Category } from '../data/formats';
+import type { Terrain } from './terrain';
 
 // Retain the custom element definition for the static <file-preview> tag.
 void FilePreviewElement;
@@ -79,6 +81,140 @@ if (logEl) {
     logEl.textContent = 'Waiting for events…';
   });
 
+  // ----------------------------------------------------------- inspector
+
+  const KIND_CAT: Partial<Record<FileKind, Category>> = {
+    pdf: 'doc',
+    doc: 'doc',
+    slides: 'doc',
+    sheet: 'sheet',
+    csv: 'sheet',
+    image: 'image',
+    audio: 'media',
+    video: 'media',
+    archive: 'archive',
+    font: 'font',
+  };
+  const hex = (n: number, w = 2): string => n.toString(16).toUpperCase().padStart(w, '0');
+
+  const inspector = $('#try');
+  const canvas = $<HTMLCanvasElement>('#terrain');
+  const hexEl = $('#hex');
+  const probe = $('#insp-probe');
+  const probeIdle = probe?.textContent ?? '';
+  let bytes = canvas?.dataset.bytes
+    ? Uint8Array.from(atob(canvas.dataset.bytes), (c) => c.charCodeAt(0))
+    : new Uint8Array();
+  let lit = new Set((canvas?.dataset.lit ?? '').split(',').filter(Boolean).map(Number));
+  let terrain: Terrain | null = null;
+
+  const describeByte = (i: number | null): void => {
+    if (!probe) return;
+    const b = i === null ? undefined : bytes[i];
+    if (i === null || b === undefined) {
+      probe.textContent = probeIdle;
+    } else {
+      const ch = asciiOf(b);
+      probe.textContent = `Byte ${i} is 0x${hex(b)}${ch === '.' ? ', not printable' : `, the character "${ch}"`}${lit.has(i) ? '. Part of the signature.' : '.'}`;
+    }
+    for (const cell of hexEl?.querySelectorAll('.is-focus') ?? [])
+      cell.classList.remove('is-focus');
+    if (i !== null) hexEl?.querySelector(`[data-i="${i}"]`)?.classList.add('is-focus');
+  };
+
+  const renderHex = (): void => {
+    if (!hexEl) return;
+    hexEl.replaceChildren(
+      ...[0, 1, 2, 3].map((r) => {
+        const row = document.createElement('div');
+        row.className = 'fo-hex-row';
+        const off = document.createElement('span');
+        off.className = 'fo-hex-off';
+        off.textContent = hex(r * 16, 8);
+        const cells = document.createElement('span');
+        cells.className = 'fo-hex-bytes';
+        let ascii = '';
+        for (let c = 0; c < 16; c++) {
+          const i = r * 16 + c;
+          const b = bytes[i];
+          const cell = document.createElement('span');
+          cell.className = `fo-byte${lit.has(i) ? ' is-lit' : ''}`;
+          cell.dataset.i = String(i);
+          cell.style.setProperty('--d', `${i * 9}ms`);
+          cell.textContent = b === undefined ? '  ' : hex(b);
+          cells.append(cell);
+          ascii += b === undefined ? ' ' : asciiOf(b);
+        }
+        const asc = document.createElement('span');
+        asc.className = 'fo-hex-ascii';
+        asc.textContent = ascii;
+        row.append(off, cells, asc);
+        return row;
+      }),
+    );
+  };
+
+  hexEl?.addEventListener('pointerover', (e) => {
+    const i = (e.target as HTMLElement).closest<HTMLElement>('[data-i]')?.dataset.i;
+    if (i === undefined) return;
+    describeByte(Number(i));
+    terrain?.focus(Number(i));
+  });
+  hexEl?.addEventListener('pointerleave', () => {
+    describeByte(null);
+    terrain?.focus(null);
+  });
+
+  const inspect = async (name: string, blob: Blob): Promise<void> => {
+    if (!inspector) return;
+    bytes = new Uint8Array(await blob.slice(0, 64).arrayBuffer());
+    const sig = matchSignature(bytes);
+    const desc = describe({ name, bytes, size: blob.size });
+    const cat: Category = sig?.cat ?? KIND_CAT[desc.kind] ?? 'code';
+    lit = new Set(sig ? sig.bytes.map((_, i) => sig.at + i) : []);
+
+    inspector.dataset.cat = cat;
+    $('#insp-name')!.textContent = name;
+    $('#insp-kind')!.textContent = sig
+      ? `${sig.name}, from its first bytes`
+      : desc.kind === 'unknown'
+        ? 'Unrecognised, offered as a download'
+        : `${(desc.ext || desc.kind).toUpperCase()}, by name. Text has no signature.`;
+    renderHex();
+    describeByte(null);
+    terrain?.setBytes(bytes, lit);
+  };
+
+  // three.js is only fetched once the hero is on screen and the page is idle.
+  if (canvas) {
+    const boot = async (): Promise<void> => {
+      const { createTerrain } = await import('./terrain');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      terrain = createTerrain(canvas, reduced);
+      if (!terrain) {
+        inspector?.classList.add('no-webgl');
+        return;
+      }
+      inspector?.classList.add('is-live');
+      const root = document.documentElement;
+      const syncTheme = (): void => terrain?.setTheme(root.dataset.theme === 'light');
+      syncTheme();
+      new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-theme'] });
+      terrain.onHover(describeByte);
+      terrain.setBytes(bytes, lit);
+    };
+    const idle = (fn: () => void): void =>
+      'requestIdleCallback' in window
+        ? void requestIdleCallback(fn, { timeout: 1200 })
+        : void setTimeout(fn, 200);
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        idle(() => void boot());
+      }
+    }).observe(canvas);
+  }
+
   // ------------------------------------------------------------- samples
 
   const base = import.meta.env.BASE_URL;
@@ -92,6 +228,11 @@ if (logEl) {
     chipEl.addEventListener('click', () => {
       // Opening the whole set makes the gallery's arrow keys discoverable.
       openPreview(gallery, { index: Number(chipEl.dataset.index), ...events });
+      const file = chipEl.dataset.file!;
+      void fetch(sampleUrl(file))
+        .then((r) => r.blob())
+        .then((blob) => inspect(file, blob))
+        .catch(() => {});
     });
   }
 
@@ -143,7 +284,7 @@ if (logEl) {
   // --------------------------------------------------------- local files
 
   const fileInput = $<HTMLInputElement>('#file-input');
-  const zone = $('#try-zone');
+  const zone = inspector;
 
   if (fileInput) {
     $('#pick')?.addEventListener('click', (e) => {
@@ -152,13 +293,15 @@ if (logEl) {
     });
     fileInput.addEventListener('change', () => {
       const files = [...(fileInput.files ?? [])];
-      if (files.length) openPreview(files, events);
+      if (files[0]) {
+        void inspect(files[0].name, files[0]);
+        openPreview(files, events);
+      }
       fileInput.value = '';
     });
 
     // The hero zone is its own drop target as well as the page-wide one, so
     // the affordance and the behaviour sit in the same place.
-    zone?.addEventListener('click', () => fileInput.click());
     zone?.addEventListener('dragover', (e) => {
       e.preventDefault();
       zone.classList.add('is-over');
@@ -185,7 +328,10 @@ if (logEl) {
     dropzone?.classList.remove('is-active');
     zone?.classList.remove('is-over');
     const files = [...(e.dataTransfer?.files ?? [])];
-    if (files.length) openPreview(files, events);
+    if (files[0]) {
+      void inspect(files[0].name, files[0]);
+      openPreview(files, events);
+    }
   });
 }
 

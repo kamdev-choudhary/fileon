@@ -1,0 +1,43 @@
+---
+const docs = `${import.meta.env.BASE_URL}guides/quick-start/`;
+---
+
+<section class="fo-closing">
+  <div class="fo-closing-copy">
+    <h2>Two lines to your first preview.</h2>
+    <p>
+      Import it once, then use the element in any template, or open the full-screen viewer from
+      code. React, Vue, Svelte and Angular need no wrapper.
+    </p>
+    <div class="fo-closing-actions">
+      <a class="fo-btn fo-btn-ink" href={docs}>Start with the quick start</a>
+      <a class="fo-textlink" href="https://github.com/kamdev-choudhary/fileon" rel="noopener">
+        Star on GitHub
+      </a>
+    </div>
+  </div>
+
+  <div class="fo-snippet" aria-label="Example usage">
+    <div class="fo-snippet-bar">
+      <span>index.html</span>
+      <button
+        class="fo-copy"
+        type="button"
+        data-copy={`<script type="module">\n  import 'fileon';\n</script>\n\n<file-preview src="/files/report.pdf"></file-preview>`}
+        >Copy</button
+      >
+    </div>
+    <pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span><span class="t-tag">&gt;</span>
+  <span class="t-key">import</span> <span class="t-str">'fileon'</span>;
+<span class="t-tag">&lt;/script&gt;</span>
+
+<span class="t-tag">&lt;file-preview</span> <span class="t-attr">src</span>=<span class="t-str">"/files/report.pdf"</span><span class="t-tag">&gt;&lt;/file-preview&gt;</span></code></pre>
+    <div class="fo-snippet-bar fo-snippet-bar--mid">
+      <span>app.js</span>
+    </div>
+    <pre><code><span class="t-key">import</span> {'{'} openPreview {'}'} <span class="t-key">from</span> <span class="t-str">'fileon'</span>;
+
+input.<span class="t-fn">addEventListener</span>(<span class="t-str">'change'</span>, () <span class="t-key">=&gt;</span>
+  <span class="t-fn">openPreview</span>([...input.files]));</code></pre>
+  </div>
+</section>

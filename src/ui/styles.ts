@@ -591,9 +591,11 @@ export const css: string = `
 .fp-markdown input[type="checkbox"] { margin-right: .4em; }
 
 /* --------------------------------------------------------------- pdf */
-.fp-pdf { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18px 0 40px; background: var(--fp-bg-sunken); }
+.fp-pdf { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 18px 0 40px; background: var(--fp-bg-sunken); }
 .fp-pdf-page {
   position: relative;
+  /* Auto margins centre but collapse to 0 on overflow, keeping the left edge scrollable. */
+  margin-inline: auto;
   background: #fff;
   box-shadow: var(--fp-shadow);
   border-radius: 4px;

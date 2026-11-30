@@ -11,27 +11,27 @@ Call `configure()` once at startup. Every key is optional and merges over the de
 import { configure } from 'fileon';
 
 configure({
-  maxBytes: 100 * 1024 * 1024,   // refuse to buffer anything larger
+  maxBytes: 100 * 1024 * 1024, // refuse to buffer anything larger
   maxTextBytes: 5 * 1024 * 1024, // truncate text and code past this
-  officeViewer: true,            // allow the "Open in Office viewer" action
+  officeViewer: true, // allow the "Open in Office viewer" action
   credentials: 'same-origin',
   headers: { 'X-Tenant': 'acme' },
   locale: 'en-GB',
 });
 ```
 
-| Option                   | Default            | Purpose                                                   |
-| ------------------------ | ------------------ | --------------------------------------------------------- |
-| `maxBytes`               | `100 MB`           | Hard ceiling on buffered files. Media still streams.       |
-| `maxTextBytes`           | `5 MB`             | Text and code past this is truncated, never silently.      |
-| `officeViewer`           | `true`             | Offer the Microsoft viewer for Office files at public URLs.|
-| `headers`                | —                  | Sent with every remote fetch.                              |
-| `credentials`            | `'same-origin'`    | Fetch credentials mode.                                    |
-| `locale`                 | OS locale          | Number and date formatting in the spreadsheet viewer.      |
-| `pdfWorkerSrc`           | CDN                | Where pdf.js loads its worker from.                        |
-| `pdfCMapUrl`             | CDN                | pdf.js CMap data.                                          |
-| `pdfStandardFontDataUrl` | CDN                | pdf.js standard fonts.                                     |
-| `loaders.xlsx`           | `null`             | A SheetJS loader, for `.xls` and `.ods`.                   |
+| Option                   | Default         | Purpose                                                     |
+| ------------------------ | --------------- | ----------------------------------------------------------- |
+| `maxBytes`               | `100 MB`        | Hard ceiling on buffered files. Media still streams.        |
+| `maxTextBytes`           | `5 MB`          | Text and code past this is truncated, never silently.       |
+| `officeViewer`           | `true`          | Offer the Microsoft viewer for Office files at public URLs. |
+| `headers`                | —               | Sent with every remote fetch.                               |
+| `credentials`            | `'same-origin'` | Fetch credentials mode.                                     |
+| `locale`                 | OS locale       | Number and date formatting in the spreadsheet viewer.       |
+| `pdfWorkerSrc`           | CDN             | Where pdf.js loads its worker from.                         |
+| `pdfCMapUrl`             | CDN             | pdf.js CMap data.                                           |
+| `pdfStandardFontDataUrl` | CDN             | pdf.js standard fonts.                                      |
+| `loaders.xlsx`           | `null`          | A SheetJS loader, for `.xls` and `.ods`.                    |
 
 ## pdf.js assets
 
@@ -56,8 +56,8 @@ configure({
 ```
 
 <Aside type="caution">
-  Without standard font data, PDFs that rely on Helvetica or Times render with blank text. If
-  a PDF looks empty offline, this is almost always why.
+  Without standard font data, PDFs that rely on Helvetica or Times render with blank text. If a PDF
+  looks empty offline, this is almost always why.
 </Aside>
 
 ## Legacy spreadsheets

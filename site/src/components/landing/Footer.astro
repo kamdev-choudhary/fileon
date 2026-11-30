@@ -1,0 +1,73 @@
+---
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(
+  readFileSync(new URL('../../../../package.json', import.meta.url), 'utf8'),
+);
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/kamdev-choudhary/fileon';
+
+const COLUMNS = [
+  {
+    title: 'Start here',
+    links: [
+      { label: 'Install', href: `${base}guides/install/` },
+      { label: 'Quick start', href: `${base}guides/quick-start/` },
+      { label: 'Frameworks', href: `${base}guides/frameworks/` },
+      { label: 'Supported formats', href: `${base}guides/formats/` },
+    ],
+  },
+  {
+    title: 'Reference',
+    links: [
+      { label: 'Elements', href: `${base}reference/elements/` },
+      { label: 'Events', href: `${base}reference/events/` },
+      { label: 'Configuration', href: `${base}reference/configuration/` },
+      { label: 'Theming', href: `${base}reference/theming/` },
+      { label: 'Custom viewers', href: `${base}reference/custom-viewers/` },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { label: 'GitHub', href: repo },
+      { label: 'npm', href: 'https://www.npmjs.com/package/fileon' },
+      { label: 'Changelog', href: `${repo}/blob/main/CHANGELOG.md` },
+      { label: 'Report a bug', href: `${repo}/issues/new/choose` },
+      { label: 'Security policy', href: `${repo}/blob/main/SECURITY.md` },
+    ],
+  },
+];
+---
+
+<footer class="fo-footer">
+  <div class="fo-footer-brand">
+    <a class="fo-footer-mark" href={base}>fileon</a>
+    <p>
+      A web component that previews files in the browser. Free and open source under the MIT
+      licence.
+    </p>
+  </div>
+
+  <nav class="fo-footer-cols" aria-label="Footer">
+    {
+      COLUMNS.map((col) => (
+        <div>
+          <h3>{col.title}</h3>
+          <ul>
+            {col.links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </nav>
+
+  <div class="fo-footer-base">
+    <span>MIT licence. Made by kamdev-choudhary.</span>
+    <span class="fo-footer-ver">v{version}</span>
+  </div>
+</footer>

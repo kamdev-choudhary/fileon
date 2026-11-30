@@ -9,23 +9,23 @@ Type is decided by **magic bytes first**, extension second, and the server's `Co
 last. A PNG named `.txt` still renders as an image, and a `Content-Type` of
 `application/octet-stream` never overrides a filename that says more.
 
-| Category        | Formats                                          | Engine                      | Fidelity        |
-| --------------- | ------------------------------------------------ | --------------------------- | --------------- |
-| Images          | png, jpg, gif, webp, avif, svg, bmp, ico, tiff¹  | Native                      | exact           |
-| PDF             | pdf                                              | pdf.js                      | exact           |
-| Word            | docx, docm                                       | mammoth                     | approximate     |
-| Legacy Word     | doc                                              | Built-in OLE2 reader        | text only       |
-| PowerPoint      | pptx, pptm                                       | Built-in OOXML reader       | content only    |
-| Spreadsheets    | xlsx, xlsm                                       | Built-in OpenXML parser     | values          |
-| Legacy sheets   | xls, ods                                         | SheetJS _(you supply it)_   | values          |
-| Delimited       | csv, tsv                                         | Built-in RFC 4180 parser    | exact           |
-| Markdown        | md, markdown, mdx                                | marked + DOMPurify          | rendered        |
-| Code            | 50+ extensions                                   | highlight.js                | highlighted     |
-| Structured data | json, jsonl, geojson                             | Built-in                    | pretty-printed  |
-| Video           | mp4, webm, mov, ogv²                             | Native                      | exact, streamed |
-| Audio           | mp3, wav, ogg, m4a, flac, opus                   | Native                      | exact, streamed |
-| Archives        | zip, jar                                         | JSZip                       | file listing    |
-| Fonts           | woff, woff2, ttf, otf                            | FontFace                    | live specimen   |
+| Category        | Formats                                         | Engine                    | Fidelity        |
+| --------------- | ----------------------------------------------- | ------------------------- | --------------- |
+| Images          | png, jpg, gif, webp, avif, svg, bmp, ico, tiff¹ | Native                    | exact           |
+| PDF             | pdf                                             | pdf.js                    | exact           |
+| Word            | docx, docm                                      | mammoth                   | approximate     |
+| Legacy Word     | doc                                             | Built-in OLE2 reader      | text only       |
+| PowerPoint      | pptx, pptm                                      | Built-in OOXML reader     | content only    |
+| Spreadsheets    | xlsx, xlsm                                      | Built-in OpenXML parser   | values          |
+| Legacy sheets   | xls, ods                                        | SheetJS _(you supply it)_ | values          |
+| Delimited       | csv, tsv                                        | Built-in RFC 4180 parser  | exact           |
+| Markdown        | md, markdown, mdx                               | marked + DOMPurify        | rendered        |
+| Code            | 50+ extensions                                  | highlight.js              | highlighted     |
+| Structured data | json, jsonl, geojson                            | Built-in                  | pretty-printed  |
+| Video           | mp4, webm, mov, ogv²                            | Native                    | exact, streamed |
+| Audio           | mp3, wav, ogg, m4a, flac, opus                  | Native                    | exact, streamed |
+| Archives        | zip, jar                                        | JSZip                     | file listing    |
+| Fonts           | woff, woff2, ttf, otf                           | FontFace                  | live specimen   |
 
 ¹ TIFF and HEIC depend on the browser; Safari handles both, Chrome does not.
 ² `.mkv` and `.avi` are detected but usually cannot be decoded — the error says so explicitly.

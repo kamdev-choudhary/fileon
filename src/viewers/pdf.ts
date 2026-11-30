@@ -249,9 +249,25 @@ export default async function pdfViewer(ctx: ViewerContext): Promise<ViewerInsta
   );
   d.add(() => tracker.disconnect());
 
+  /** Where the viewport centre sits, as a page plus fractions of its size. */
+  const captureAnchor = () => {
+    const cx = scroller.scrollLeft + scroller.clientWidth / 2;
+    const cy = scroller.scrollTop + scroller.clientHeight / 2;
+    const p = pages.find((q) => q.wrap.offsetTop + q.wrap.offsetHeight >= cy) ?? pages.at(-1);
+    if (!p) return null;
+    const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = p.wrap;
+    return { p, fx: w ? (cx - x) / w : 0.5, fy: h ? (cy - y) / h : 0 };
+  };
+
   const rerender = () => {
+    const anchor = captureAnchor();
     for (const p of pages) evictPage(p, false);
     sizePlaceholders();
+    if (anchor) {
+      const { p, fx, fy } = anchor;
+      scroller.scrollLeft = p.wrap.offsetLeft + fx * p.wrap.offsetWidth - scroller.clientWidth / 2;
+      scroller.scrollTop = p.wrap.offsetTop + fy * p.wrap.offsetHeight - scroller.clientHeight / 2;
+    }
     // Repaint whatever is on screen right now.
     for (const p of pages) {
       const r = p.wrap.getBoundingClientRect();

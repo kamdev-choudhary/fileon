@@ -62,6 +62,8 @@ export default defineConfig({
         // The default Starlight hero is replaced by the live drop target on the
         // landing page; everything else keeps Starlight's chrome.
         Head: './src/components/Head.astro',
+        Header: './src/components/Header.astro',
+        ThemeSelect: './src/components/ThemeToggle.astro',
       },
       expressiveCode: {
         themes: ['github-dark-default', 'github-light'],

@@ -9,18 +9,18 @@ Every failure arrives as a `PreviewError` carrying a stable `code`. The built-in
 picks its recovery buttons from the same code, so what the reader sees and what your handler
 receives never disagree.
 
-| Code          | Meaning                                                      |
-| ------------- | ------------------------------------------------------------ |
-| `CORS`        | The server did not allow this page to read the file           |
-| `HTTP`        | Non-2xx response; `error.status` holds the code               |
-| `NETWORK`     | The connection failed mid-transfer                            |
-| `TOO_LARGE`   | Larger than `maxBytes`                                        |
-| `PASSWORD`    | Encrypted PDF, workbook or document                           |
-| `DECODE`      | Corrupt, or not the format it claimed to be                   |
-| `UNSUPPORTED` | No viewer matched this type                                   |
-| `DEPENDENCY`  | A parser chunk could not be loaded                            |
-| `EMPTY`       | There was nothing to show                                     |
-| `ABORTED`     | Superseded by another load, or closed                         |
+| Code          | Meaning                                             |
+| ------------- | --------------------------------------------------- |
+| `CORS`        | The server did not allow this page to read the file |
+| `HTTP`        | Non-2xx response; `error.status` holds the code     |
+| `NETWORK`     | The connection failed mid-transfer                  |
+| `TOO_LARGE`   | Larger than `maxBytes`                              |
+| `PASSWORD`    | Encrypted PDF, workbook or document                 |
+| `DECODE`      | Corrupt, or not the format it claimed to be         |
+| `UNSUPPORTED` | No viewer matched this type                         |
+| `DEPENDENCY`  | A parser chunk could not be loaded                  |
+| `EMPTY`       | There was nothing to show                           |
+| `ABORTED`     | Superseded by another load, or closed               |
 
 ```js
 openPreview(url, {
@@ -45,9 +45,9 @@ class PreviewError extends Error {
 ```
 
 <Aside title="Why CORS and NETWORK are separate but ambiguous">
-  A browser cannot distinguish a CORS rejection from a dead server — both surface to script as
-  an opaque `TypeError: Failed to fetch`. The library reports that case as `CORS` and says so
-  plainly in the message rather than guessing which one actually happened.
+  A browser cannot distinguish a CORS rejection from a dead server — both surface to script as an
+  opaque `TypeError: Failed to fetch`. The library reports that case as `CORS` and says so plainly
+  in the message rather than guessing which one actually happened.
 </Aside>
 
 ## Recovery affordances

@@ -6,34 +6,55 @@ import { FORMATS } from '../../data/formats';
   <div class="fo-band-head">
     <h2>What it reads</h2>
     <p>
-      Type is decided by magic bytes first, extension second, and the server's
-      <code>Content-Type</code> last — so a PNG named <code>.txt</code> still renders as an image.
-      Anything unrecognised gets a download card, never a broken view.
+      Type is decided by a file's first bytes, then its extension, then the server's
+      <code>Content-Type</code>. A PNG named <code>.txt</code> still renders as an image, and
+      anything unrecognised gets a download card instead of a broken view.
     </p>
   </div>
 
-  <div class="fo-formats">
-    {
-      FORMATS.map((row) => (
-        <article class="fo-fmt" data-cat={row.cat}>
-          <div class="fo-fmt-top">
-            <span class="fo-fmt-name">{row.name}</span>
-            <span class="fo-fmt-fidelity">{row.fidelity}</span>
-          </div>
-          <div class="fo-fmt-exts">
-            {row.exts.map((ext) => (
-              <span class="fo-ext">{ext}</span>
-            ))}
-          </div>
-          <p class="fo-fmt-engine">{row.engine}</p>
-        </article>
-      ))
-    }
+  <div class="fo-spec-wrap">
+    <table class="fo-spec">
+      <thead>
+        <tr>
+          <th scope="col">Format</th>
+          <th scope="col">Extensions</th>
+          <th scope="col">First bytes</th>
+          <th scope="col">Rendered by</th>
+          <th scope="col">Fidelity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          FORMATS.map((row) => (
+            <tr data-cat={row.cat}>
+              <th scope="row">{row.name}</th>
+              <td class="fo-spec-exts">
+                {row.exts.map((ext) => (
+                  <span class="fo-ext">{ext}</span>
+                ))}
+              </td>
+              <td class="fo-spec-sig">
+                {row.sig ? (
+                  <>
+                    {row.sigAt ? <span class="fo-sig-skip">{'·· '.repeat(row.sigAt).trim()} </span> : null}
+                    <mark>{row.sig}</mark>
+                  </>
+                ) : (
+                  <span class="fo-sig-none">No signature, read by name</span>
+                )}
+              </td>
+              <td class="fo-spec-engine">{row.engine}</td>
+              <td class="fo-spec-fid">{row.fidelity}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
   </div>
 
   <p class="fo-footnote">
-    Fidelity is stated plainly: <em>exact</em> means pixel-accurate, <em>text only</em> means the
-    words and tables survive but the formatting does not. For Office files at a public URL, the
-    toolbar can hand off to the Microsoft viewer for a full-fidelity render.
+    <em>Exact</em> means pixel-accurate. <em>Text only</em> means the words and tables survive but
+    the formatting does not. Office files at a public URL can also be handed to the Microsoft
+    viewer from the toolbar for a full-fidelity render.
   </p>
 </section>

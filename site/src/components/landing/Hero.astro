@@ -1,70 +1,88 @@
 ---
 import { readFileSync } from 'node:fs';
 import Chip from './Chip.astro';
-import { SAMPLES, extOf } from '../../data/formats';
+import { SAMPLES, extOf, matchSignature, asciiOf } from '../../data/formats';
 
-// Read at build time so the badge never drifts from what is on npm.
 const { version } = JSON.parse(
   readFileSync(new URL('../../../../package.json', import.meta.url), 'utf8'),
 );
+const docs = `${import.meta.env.BASE_URL}guides/quick-start/`;
+
+// The block and the hex dump open on the real first 64 bytes of the sample PDF.
+const head = new Uint8Array(
+  readFileSync(new URL('../../../public/samples/sample.pdf', import.meta.url)).subarray(0, 64),
+);
+const sig = matchSignature(head);
+const lit = new Set(sig ? sig.bytes.map((_, i) => sig.at + i) : []);
+const rows = [0, 1, 2, 3].map((r) => Array.from(head.subarray(r * 16, r * 16 + 16)));
+const hex = (n: number, w = 2) => n.toString(16).toUpperCase().padStart(w, '0');
 ---
 
-<section class="fo-hero">
+<section class="fo-hero" id="try" data-cat={sig?.cat ?? 'doc'}>
+  <input type="file" id="file-input" multiple class="fo-hidden" />
+
   <div class="fo-hero-copy">
     <h1>Preview any file, right where it lives.</h1>
     <p class="fo-lede">
-      One custom element renders PDFs, Word and PowerPoint documents, spreadsheets, images,
-      video, code and archives — in the browser, with no upload and no server.
+      One custom element renders PDFs, Office documents, spreadsheets, images, video, code and
+      archives in the browser. No upload, no server, no framework.
     </p>
-
-    <dl class="fo-stats">
-      <div>
-        <dt>17 kB</dt>
-        <dd>entry, gzipped</dd>
-      </div>
-      <div>
-        <dt>60+</dt>
-        <dd>formats read</dd>
-      </div>
-      <div>
-        <dt>0</dt>
-        <dd>framework deps</dd>
-      </div>
-    </dl>
-
+    <div class="fo-hero-actions">
+      <button class="fo-btn fo-btn-mark" id="pick" type="button">Choose a file</button>
+      <a class="fo-btn fo-btn-ghost" href={docs}>Read the docs</a>
+    </div>
     <div class="fo-install-row">
       <div class="fo-install">
+        <span class="fo-install-prompt" aria-hidden="true">$</span>
         <code>npm i fileon</code>
         <button class="fo-copy" type="button" data-copy="npm i fileon">Copy</button>
       </div>
-      <a class="fo-npm" href="https://www.npmjs.com/package/fileon" rel="noopener">
-        View on npm<span class="fo-ver">v{version}</span>
-      </a>
+      <a class="fo-npm" href="https://www.npmjs.com/package/fileon" rel="noopener">v{version}</a>
     </div>
   </div>
 
-  <!-- The product's defining moment is "drop a file, see it render", so that
-       is the hero rather than a picture of one. -->
-  <div class="fo-hero-panel">
-    <div class="fo-zone" id="try">
-      <input type="file" id="file-input" multiple class="fo-hidden" />
+  <div class="fo-hero-stage">
+    <canvas
+      id="terrain"
+      aria-hidden="true"
+      data-bytes={Buffer.from(head).toString('base64')}
+      data-lit={[...lit].join(',')}></canvas>
+    <div class="fo-hero-caption">
+      <p class="fo-insp-file">
+        <span class="fo-insp-name" id="insp-name">sample.pdf</span>
+        <span class="fo-insp-kind" id="insp-kind">
+          {sig ? `${sig.name}, from its first bytes` : 'Unrecognised'}
+        </span>
+      </p>
+      <p class="fo-insp-probe" id="insp-probe" aria-live="polite">
+        The first 64 bytes of the file. Each block rises with its value.
+      </p>
+    </div>
+  </div>
 
-      <span class="fo-zone-icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1">
-          <rect x="9" y="6" width="22" height="28" rx="4" opacity=".32"></rect>
-          <path d="M17 14h26a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4V14Z" fill="none"
-          ></path>
-          <path d="M24 22v12M18 28h12" stroke-linecap="round" transform="translate(8 0)"></path>
-        </svg>
-      </span>
-
-      <p class="fo-zone-head">Drop a file to preview it</p>
-      <p class="fo-zone-sub">Nothing is uploaded. It all runs in this tab, on your file.</p>
-      <button class="fo-btn fo-btn-primary" id="pick" type="button">Choose a file</button>
+  <div class="fo-hero-strip">
+    <div class="fo-hex" id="hex">
+      {
+        rows.map((row, r) => (
+          <div class="fo-hex-row">
+            <span class="fo-hex-off">{hex(r * 16, 8)}</span>
+            <span class="fo-hex-bytes">
+              {row.map((b, c) => (
+                <span
+                  class:list={['fo-byte', { 'is-lit': lit.has(r * 16 + c) }]}
+                  data-i={r * 16 + c}>
+                  {hex(b)}
+                </span>
+              ))}
+            </span>
+            <span class="fo-hex-ascii">{row.map(asciiOf).join('')}</span>
+          </div>
+        ))
+      }
     </div>
 
-    <div class="fo-try-samples">
-      <span class="fo-try-label">or open a sample</span>
+    <div class="fo-samples">
+      <p class="fo-samples-label">Or open a sample. Drop a file anywhere to inspect your own.</p>
       <div class="fo-chipline">
         {
           SAMPLES.map((s, i) => (

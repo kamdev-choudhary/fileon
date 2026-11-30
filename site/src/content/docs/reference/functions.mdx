@@ -10,8 +10,8 @@ it twice never fights over focus.
 
 ```js
 const handle = openPreview(files, {
-  index: 0,                 // which file in a gallery to open on
-  theme: 'dark',            // 'light' | 'dark' — omit to follow the OS
+  index: 0, // which file in a gallery to open on
+  theme: 'dark', // 'light' | 'dark' — omit to follow the OS
   onLoad: ({ source, viewer }) => {},
   onError: ({ source, error }) => {},
   onChange: ({ index, source }) => {},
@@ -50,15 +50,15 @@ viewer.file = '/another.xlsx'; // swap without re-rendering
 
 Every entry point accepts the same shapes:
 
-| Input              | Example                                       |
-| ------------------ | --------------------------------------------- |
-| URL string         | `'/report.pdf'`                               |
-| `File`             | from an `<input type="file">` or a drop event |
-| `Blob`             | `new Blob([bytes], { type: 'application/pdf' })` |
-| `ArrayBuffer`      | bytes you already hold                        |
-| Data URI           | `'data:application/pdf;base64,…'`             |
-| Descriptor object  | see below                                     |
-| An array of any    | becomes a gallery                             |
+| Input             | Example                                          |
+| ----------------- | ------------------------------------------------ |
+| URL string        | `'/report.pdf'`                                  |
+| `File`            | from an `<input type="file">` or a drop event    |
+| `Blob`            | `new Blob([bytes], { type: 'application/pdf' })` |
+| `ArrayBuffer`     | bytes you already hold                           |
+| Data URI          | `'data:application/pdf;base64,…'`                |
+| Descriptor object | see below                                        |
+| An array of any   | becomes a gallery                                |
 
 ### Descriptor objects
 
@@ -77,14 +77,14 @@ openPreview({
 
 ## Utilities
 
-| Export            | Purpose                                                        |
-| ----------------- | -------------------------------------------------------------- |
-| `configure`       | Set library-wide options. See [configuration](/fileon/reference/configuration/). |
-| `getConfig`       | Read the current configuration back.                            |
-| `registerViewer`  | Add or override a viewer. See [custom viewers](/fileon/reference/custom-viewers/). |
-| `listViewers`     | A copy of the registry, for debugging.                          |
-| `toSource`        | Normalise any accepted input into a `Source`.                   |
-| `describe`        | Run type detection over `{ name, mime, bytes }`.                |
-| `formatBytes`     | `1048576` becomes `"1.0 MB"`.                                   |
-| `Kind`            | The viewer categories: `IMAGE`, `PDF`, `DOC`, `SHEET` and so on.|
-| `PreviewError`    | The error class every failure uses.                             |
+| Export           | Purpose                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `configure`      | Set library-wide options. See [configuration](/fileon/reference/configuration/).   |
+| `getConfig`      | Read the current configuration back.                                               |
+| `registerViewer` | Add or override a viewer. See [custom viewers](/fileon/reference/custom-viewers/). |
+| `listViewers`    | A copy of the registry, for debugging.                                             |
+| `toSource`       | Normalise any accepted input into a `Source`.                                      |
+| `describe`       | Run type detection over `{ name, mime, bytes }`.                                   |
+| `formatBytes`    | `1048576` becomes `"1.0 MB"`.                                                      |
+| `Kind`           | The viewer categories: `IMAGE`, `PDF`, `DOC`, `SHEET` and so on.                   |
+| `PreviewError`   | The error class every failure uses.                                                |

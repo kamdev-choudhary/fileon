@@ -22,24 +22,24 @@ Importing the package registers both elements. You never construct
 
 ### Attributes
 
-| Attribute  | Values            | Notes                                              |
-| ---------- | ----------------- | -------------------------------------------------- |
-| `src`      | URL               | The file to show                                    |
-| `name`     | string            | Overrides the name derived from the URL             |
-| `type`     | MIME type         | Overrides the server's `Content-Type`               |
-| `theme`    | `light` \| `dark` | Omit to follow the operating system                 |
-| `toolbar`  | `false`           | Hides the toolbar entirely                          |
-| `download` | `false`           | Hides just the download button                      |
-| `bordered` | boolean           | Draws a border and rounds the corners               |
+| Attribute  | Values            | Notes                                   |
+| ---------- | ----------------- | --------------------------------------- |
+| `src`      | URL               | The file to show                        |
+| `name`     | string            | Overrides the name derived from the URL |
+| `type`     | MIME type         | Overrides the server's `Content-Type`   |
+| `theme`    | `light` \| `dark` | Omit to follow the operating system     |
+| `toolbar`  | `false`           | Hides the toolbar entirely              |
+| `download` | `false`           | Hides just the download button          |
+| `bordered` | boolean           | Draws a border and rounds the corners   |
 
 ### Properties and methods
 
 ```js
 const el = document.querySelector('file-preview');
 
-el.file = someBlob;  // assign any accepted input, not just a URL
+el.file = someBlob; // assign any accepted input, not just a URL
 el.src = '/other.pdf';
-el.source;           // the resolved Source once loaded, else null
+el.source; // the resolved Source once loaded, else null
 el.reload();
 el.clear();
 await el.download();
