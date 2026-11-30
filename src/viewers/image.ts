@@ -105,7 +105,12 @@ export default async function imageViewer(ctx: ViewerContext): Promise<ViewerIns
 
   ctx.setStatus(img.naturalWidth ? `${img.naturalWidth} × ${img.naturalHeight}` : '');
 
-  container.append(viewport);
+  const ambient = el('div', { class: 'fp-ambient', 'aria-hidden': 'true' });
+  ambient.style.backgroundImage = `url(${JSON.stringify(img.currentSrc || img.src)})`;
+  d.add(() => ambient.remove());
+  requestAnimationFrame(() => ambient.classList.add('is-ready'));
+
+  container.append(ambient, viewport);
   // Alignment needs real layout, which only exists once we are in the document.
   syncAlignment(zoom.getScale());
 

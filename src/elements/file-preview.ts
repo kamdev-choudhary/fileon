@@ -31,6 +31,17 @@ export interface ErrorDetail {
 
 const sheet = makeStyles(css);
 
+/** How long the modal's image/video chrome stays up without input. */
+const IDLE_MS = 2800;
+
+/** Shorten in the middle so the extension, the useful part, survives. */
+export function middleTruncate(name: string, max = 64): string {
+  if (name.length <= max) return name;
+  const dot = name.lastIndexOf('.');
+  const tail = Math.max(12, dot > 0 ? name.length - dot + 8 : 12);
+  return `${name.slice(0, max - tail - 1)}…${name.slice(-tail)}`;
+}
+
 /**
  * `<file-preview>` — renders one file.
  *
@@ -72,6 +83,7 @@ export class FilePreviewElement extends HTMLElement {
   #connected = false;
   #pendingInput: PreviewInput | null | undefined = undefined;
   #usingOfficeFrame = false;
+  #idleTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
@@ -126,6 +138,19 @@ export class FilePreviewElement extends HTMLElement {
     shadow.append(this.#root);
 
     this.#buildToolbarGroups();
+
+    const wake = (): void => this.#wake();
+    for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) {
+      this.addEventListener(type, wake, { passive: true });
+    }
+  }
+
+  /** Show the chrome again, and hide it after a quiet spell when immersive. */
+  #wake(): void {
+    clearTimeout(this.#idleTimer);
+    this.removeAttribute('idle');
+    if (this.getAttribute('chrome') !== 'modal' || !this.hasAttribute('immersive')) return;
+    this.#idleTimer = setTimeout(() => this.setAttribute('idle', ''), IDLE_MS);
   }
 
   // -------------------------------------------------------------- lifecycle
@@ -152,6 +177,7 @@ export class FilePreviewElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.#connected = false;
+    clearTimeout(this.#idleTimer);
     this.#teardown();
   }
 
@@ -211,6 +237,8 @@ export class FilePreviewElement extends HTMLElement {
     this.#stage.replaceChildren();
     this.#source = null;
     this.#titleEl.textContent = '';
+    this.removeAttribute('immersive');
+    this.removeAttribute('idle');
     this.#subtitleEl.textContent = '';
     this.#statusEl.textContent = '';
     this.#syncToolbar();
@@ -426,8 +454,10 @@ export class FilePreviewElement extends HTMLElement {
       this.#failedFor = source;
     }
 
-    this.#titleEl.textContent = source.name;
+    this.#titleEl.textContent = middleTruncate(source.name);
     this.#titleEl.title = source.name;
+    this.removeAttribute('immersive');
+    this.#wake();
     this.#updateSubtitle(source);
     this.#syncToolbar();
 
@@ -493,6 +523,13 @@ export class FilePreviewElement extends HTMLElement {
         this.#showUnsupported();
         return;
       }
+
+      // Images and video run edge to edge under a fading top bar.
+      this.toggleAttribute(
+        'immersive',
+        viewer.id === 'image' || (viewer.id === 'media' && source.kind === 'video'),
+      );
+      this.#wake();
 
       const mod = await viewer.load();
       if (token !== this.#loadToken) return;

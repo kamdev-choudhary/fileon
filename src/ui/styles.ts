@@ -80,47 +80,124 @@ export const css: string = `
  * spreadsheet keeps its light page on that dark canvas in light mode.
  */
 :host([chrome="modal"]) {
-  --fp-chrome-bg: #1e2024;
-  --fp-chrome-canvas: #17191c;
-  --fp-chrome-text: #f2f4f7;
-  --fp-chrome-dim: #a8b0bd;
+  --fp-chrome-canvas: #0d0e10;
+  --fp-chrome-text: #f4f6f8;
+  --fp-chrome-dim: #aab2be;
   --fp-chrome-border: rgba(255, 255, 255, 0.10);
-  --fp-chrome-hover: rgba(255, 255, 255, 0.10);
-  --fp-toolbar-h: 60px;
-  --fp-controls-bg: rgba(38, 41, 46, 0.92);
-  --fp-controls-border: rgba(255, 255, 255, 0.12);
-  --fp-controls-text: #d4dae3;
+  --fp-chrome-hover: rgba(255, 255, 255, 0.12);
+  --fp-glass: rgba(28, 30, 34, 0.55);
+  --fp-glass-strong: rgba(36, 38, 43, 0.72);
+  --fp-glass-edge: rgba(255, 255, 255, 0.14);
+  --fp-glass-blur: blur(22px) saturate(1.6);
+  --fp-toolbar-h: 64px;
+  --fp-controls-bg: var(--fp-glass);
+  --fp-controls-border: var(--fp-glass-edge);
+  --fp-controls-text: #dfe4ea;
   --fp-controls-text-strong: #ffffff;
-  --fp-controls-hover: rgba(255, 255, 255, 0.12);
-  --fp-controls-input-bg: rgba(255, 255, 255, 0.09);
+  --fp-controls-hover: rgba(255, 255, 255, 0.14);
+  --fp-controls-input-bg: rgba(255, 255, 255, 0.10);
   border-radius: 0;
   background: var(--fp-chrome-canvas);
 }
-:host([chrome="modal"]) .fp-root { background: var(--fp-chrome-canvas); border-radius: 0; }
+:host([chrome="modal"]) .fp-root { position: relative; background: var(--fp-chrome-canvas); border-radius: 0; }
+
+/* The top bar floats over the stage: frosted for documents, a fading scrim over images and video. */
 :host([chrome="modal"]) .fp-toolbar {
-  background: var(--fp-chrome-bg);
-  border-bottom: 1px solid var(--fp-chrome-border);
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  padding: 0 14px 0 12px;
+  gap: 6px;
+  border: 0;
   border-radius: 0;
-  padding: 0 14px 0 10px;
-  gap: 4px;
+  background: var(--fp-glass-strong);
+  -webkit-backdrop-filter: var(--fp-glass-blur);
+  backdrop-filter: var(--fp-glass-blur);
+  box-shadow: inset 0 -1px 0 var(--fp-chrome-border);
 }
-:host([chrome="modal"]) .fp-title { color: var(--fp-chrome-text); font-size: 15px; }
+:host([chrome="modal"][immersive]) .fp-toolbar {
+  background: linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) 60%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:host([chrome="modal"]) .fp-stage-host { background: var(--fp-chrome-canvas); }
+:host([chrome="modal"]) .fp-stage { top: var(--fp-toolbar-h); }
+:host([chrome="modal"][immersive]) .fp-stage { top: 0; }
+
+:host([chrome="modal"]) .fp-title { color: var(--fp-chrome-text); font-size: 15px; font-weight: 600; }
 :host([chrome="modal"]) .fp-subtitle,
 :host([chrome="modal"]) .fp-status { color: var(--fp-chrome-dim); }
-:host([chrome="modal"]) .fp-titlewrap { margin-left: 6px; }
-:host([chrome="modal"]) .fp-tool { color: var(--fp-chrome-dim); }
+:host([chrome="modal"][immersive]) .fp-title,
+:host([chrome="modal"][immersive]) .fp-subtitle,
+:host([chrome="modal"][immersive]) .fp-status { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+:host([chrome="modal"]) .fp-titlewrap { margin-left: 8px; }
+:host([chrome="modal"]) .fp-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every control is a piece of glass. */
+:host([chrome="modal"]) .fp-tool {
+  color: var(--fp-chrome-text);
+  border-radius: 12px;
+}
+:host([chrome="modal"]) .fp-actions .fp-tool,
+:host([chrome="modal"]) .fp-tool--close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--fp-glass-edge);
+  background: var(--fp-glass);
+  -webkit-backdrop-filter: var(--fp-glass-blur);
+  backdrop-filter: var(--fp-glass-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:host([chrome="modal"]) .fp-tool--close { border-radius: 50%; }
 :host([chrome="modal"]) .fp-tool:hover:not(:disabled) {
   background: var(--fp-chrome-hover);
-  color: var(--fp-chrome-text);
+  color: #fff;
 }
 :host([chrome="modal"]) .fp-tool.is-toggled {
-  background: var(--fp-chrome-hover);
+  background: rgba(255, 255, 255, 0.22);
   color: #fff;
-  border-color: transparent;
+  border-color: var(--fp-glass-edge);
 }
-:host([chrome="modal"]) .fp-tool--close { width: 38px; height: 38px; border-radius: 50%; }
+:host([chrome="modal"]) .fp-tool:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 :host([chrome="modal"]) .fp-sep { background: var(--fp-chrome-border); }
-:host([chrome="modal"]) .fp-stage-host { background: var(--fp-chrome-canvas); }
+
+:host([chrome="modal"]) .fp-controls {
+  bottom: 24px;
+  gap: 2px;
+  padding: 6px 10px;
+  -webkit-backdrop-filter: var(--fp-glass-blur);
+  backdrop-filter: var(--fp-glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.35);
+}
+:host([chrome="modal"]) .fp-controls .fp-tool { height: 34px; min-width: 34px; border-radius: 10px; }
+:host([chrome="modal"]) .fp-zoomlabel { min-width: 52px; font-variant-numeric: tabular-nums; }
+
+/* Images and video: chrome fades away while the pointer rests, back on any input. */
+:host([chrome="modal"]) .fp-toolbar,
+:host([chrome="modal"]) .fp-controls { transition: opacity 0.35s ease, translate 0.35s ease; }
+:host([chrome="modal"][immersive][idle]) .fp-root:not(:has(:focus-visible)) .fp-toolbar {
+  opacity: 0;
+  translate: 0 -8px;
+  pointer-events: none;
+}
+:host([chrome="modal"][immersive][idle]) .fp-root:not(:has(:focus-visible)) .fp-controls {
+  opacity: 0;
+  translate: -50% 8px;
+  pointer-events: none;
+}
+:host([chrome="modal"][immersive][idle]) .fp-root:not(:has(:focus-visible)) .fp-stage { cursor: none; }
+@media (prefers-reduced-motion: reduce) {
+  :host([chrome="modal"]) .fp-toolbar,
+  :host([chrome="modal"]) .fp-controls { transition: opacity 0.2s; translate: none; }
+}
+
 :host([chrome="modal"]) .fp-loading { background: var(--fp-chrome-canvas); }
 :host([chrome="modal"]) .fp-loading-label { color: var(--fp-chrome-dim); }
 :host([chrome="modal"]) .fp-panel-title { color: var(--fp-chrome-text); }
@@ -138,9 +215,24 @@ export const css: string = `
 }
 :host([chrome="modal"]) .fp-notice--collapsible summary { color: var(--fp-chrome-text); }
 /* Give the content room to breathe under the floating pill. */
-:host([chrome="modal"]) .fp-viewport--doc { padding: 28px 20px 84px; }
-:host([chrome="modal"]) .fp-pdf { padding: 22px 0 84px; background: var(--fp-chrome-canvas); }
-:host([chrome="modal"]) .fp-viewport--center { padding: 24px 24px 76px; }
+:host([chrome="modal"]) .fp-viewport--doc { padding: 28px 20px 96px; }
+:host([chrome="modal"]) .fp-pdf { padding: 24px 0 96px; background: var(--fp-chrome-canvas); }
+:host([chrome="modal"]) .fp-viewport--center { padding: 24px 24px 88px; }
+:host([chrome="modal"][immersive]) .fp-viewport--center { padding: calc(var(--fp-toolbar-h) + 8px) 24px 88px; }
+
+/* A blurred copy of the image lights the canvas around it. */
+.fp-ambient {
+  position: absolute;
+  inset: -12%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(70px) saturate(1.5) brightness(0.7);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+:host([chrome="modal"]) .fp-ambient.is-ready { opacity: 0.42; }
+:host(:not([chrome="modal"])) .fp-ambient { display: none; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -357,7 +449,7 @@ export const css: string = `
   display: block;
   will-change: transform;
   max-width: 100%;
-  max-height: calc(100vh - var(--fp-toolbar-h) - 64px);
+  max-height: 100%;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
@@ -830,7 +922,7 @@ export const modalCss: string = `
 .fp-backdrop {
   position: absolute;
   inset: 0;
-  background: #17191c;
+  background: #0d0e10;
   animation: fp-fade .14s ease-out;
 }
 .fp-shell {
@@ -855,23 +947,23 @@ file-preview { flex: 1 1 auto; min-height: 0; }
  */
 .fp-nav {
   position: absolute;
-  top: calc(60px + (100% - 60px) / 2);
+  top: 50%;
   transform: translateY(-50%);
-  width: 46px; height: 46px;
+  width: 48px; height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.14);
   border-radius: 50%;
-  background: rgba(38,41,46,.86);
+  background: rgba(28,30,34,.55);
   color: #fff;
   cursor: pointer;
   z-index: 6;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 18px rgba(0,0,0,.3);
-  transition: background .12s, opacity .12s, transform .12s;
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.35);
+  transition: background .15s, opacity .35s, transform .15s;
 }
-.fp-nav:hover:not(:disabled) { background: rgba(56,60,68,.96); }
+.fp-nav:hover:not(:disabled) { background: rgba(255,255,255,.16); }
 .fp-nav:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
 .fp-nav:disabled { opacity: 0; pointer-events: none; }
 .fp-nav svg { width: 22px; height: 22px; }
@@ -883,26 +975,32 @@ file-preview { flex: 1 1 auto; min-height: 0; }
    with the page/zoom pill at bottom-centre. */
 .fp-counter {
   position: absolute;
-  top: calc(60px + 16px);
-  right: 18px;
-  padding: 5px 12px;
+  bottom: 30px;
+  right: 22px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(38,41,46,.86);
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(28,30,34,.55);
+  transition: opacity .35s;
   color: #e8ebef;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   z-index: 6;
   pointer-events: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+}
+/* The gallery chrome rests with the viewer's. */
+.fp-dialog:has(file-preview[immersive][idle]) :is(.fp-nav:not(:focus-visible), .fp-counter) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (max-width: 640px) {
   .fp-nav { width: 40px; height: 40px; }
   .fp-nav--prev { left: 8px; }
   .fp-nav--next { right: 8px; }
-  .fp-counter { top: calc(56px + 10px); right: 10px; }
+  .fp-counter { bottom: 84px; right: 10px; }
 }
 `;
 
