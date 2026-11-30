@@ -310,9 +310,10 @@ export const css: string = `
   position: absolute;
   inset: 0;
   overflow: auto;
-  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+/* Inline previews hand scroll back to the page at their edges; the modal keeps it. */
+:host([chrome="modal"]) .fp-viewport { overscroll-behavior: contain; }
 /*
  * Flex, not grid: the content fits itself to the viewport with percentage
  * maxima, and a flex item resolves those against the flex container's content

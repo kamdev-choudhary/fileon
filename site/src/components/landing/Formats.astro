@@ -14,6 +14,13 @@ import { FORMATS } from '../../data/formats';
 
   <div class="fo-spec-wrap">
     <table class="fo-spec">
+      <colgroup>
+        <col class="c-name" />
+        <col class="c-exts" />
+        <col class="c-sig" />
+        <col />
+        <col class="c-fid" />
+      </colgroup>
       <thead>
         <tr>
           <th scope="col">Format</th>
@@ -29,9 +36,11 @@ import { FORMATS } from '../../data/formats';
             <tr data-cat={row.cat}>
               <th scope="row">{row.name}</th>
               <td class="fo-spec-exts">
-                {row.exts.map((ext) => (
-                  <span class="fo-ext">{ext}</span>
-                ))}
+                <div class="fo-ext-list">
+                  {row.exts.map((ext) => (
+                    <span class="fo-ext">{ext}</span>
+                  ))}
+                </div>
               </td>
               <td class="fo-spec-sig">
                 {row.sig ? (

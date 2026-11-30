@@ -1,25 +1,54 @@
 ---
-import Chip from './Chip.astro';
+import { statSync } from 'node:fs';
 import { INLINE_SET, extOf } from '../../data/formats';
+
+const ENGINE: Record<string, string> = {
+  pdf: 'pdf.js, one page at a time',
+  md: 'marked, sanitised',
+  csv: 'Built-in parser',
+  docx: 'mammoth',
+  png: 'Native decoder',
+  js: 'highlight.js',
+};
+const kb = (file: string) => {
+  const bytes = statSync(new URL(`../../../public/samples/${file}`, import.meta.url)).size;
+  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`;
+};
 ---
 
 <section class="fo-band">
   <div class="fo-band-head">
     <h2>The same component, inline</h2>
     <p>
-      Embedded in a page instead of a modal. The toolbar changes to match whatever the active
-      viewer supports — page controls for a PDF, sheet tabs for a workbook, zoom for an image.
-      Each viewer is a separate chunk that arrives only when it is first needed.
+      Embedded in the page instead of a modal. The toolbar follows the viewer: pages for a PDF,
+      sheet tabs for a workbook, zoom for an image. Each viewer arrives the first time a file needs
+      it.
     </p>
   </div>
 
-  <div class="fo-chipline" id="inline-chips">
-    {
-      INLINE_SET.map((s, i) => (
-        <Chip ext={extOf(s.file)} label={s.label} cat={s.cat} file={s.file} active={i === 0} />
-      ))
-    }
+  <div class="fo-browser">
+    <div class="fo-files" id="inline-chips" role="tablist" aria-label="Sample files">
+      {
+        INLINE_SET.map((s, i) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['fo-file', { 'is-active': i === 0 }]}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls="inline"
+            data-cat={s.cat}
+            data-file={s.file}>
+            <span class="fo-file-ext">{extOf(s.file)}</span>
+            <span class="fo-file-text">
+              <span class="fo-file-name">{s.file}</span>
+              <span class="fo-file-meta">
+                {kb(s.file)}, {ENGINE[extOf(s.file)] ?? s.label}
+              </span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+    <file-preview id="inline" role="tabpanel" style="--fp-min-height: 540px"></file-preview>
   </div>
-
-  <file-preview id="inline" bordered style="--fp-min-height: 500px"></file-preview>
 </section>

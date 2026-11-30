@@ -601,7 +601,22 @@ body:has(.fo-landing) .content-panel + .content-panel {
 .fo-spec tbody tr:hover {
   background: color-mix(in srgb, var(--c) 6%, transparent);
 }
-.fo-spec-exts {
+.fo-spec {
+  table-layout: fixed;
+}
+.fo-spec .c-name {
+  width: 15%;
+}
+.fo-spec .c-exts {
+  width: 27%;
+}
+.fo-spec .c-sig {
+  width: 17%;
+}
+.fo-spec .c-fid {
+  width: 11%;
+}
+.fo-ext-list {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -682,14 +697,101 @@ body:has(.fo-landing) .content-panel + .content-panel {
 
 /* ----------------------------------------------------------------- inline */
 
+.fo-browser {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--fo-rule);
+  border-radius: 18px;
+  background: var(--fo-sheet);
+  box-shadow: 0 30px 60px -36px rgb(10 14 22 / 40%);
+}
+.fo-files {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px;
+  border-right: 1px solid var(--fo-rule);
+  background: var(--fo-sheet-2);
+}
+.fo-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.fo-file:hover {
+  background: color-mix(in srgb, var(--c) 7%, transparent);
+}
+.fo-file.is-active {
+  border-color: color-mix(in srgb, var(--c) 40%, var(--fo-rule));
+  background: var(--fo-sheet);
+  box-shadow: 0 6px 16px -10px rgb(10 14 22 / 30%);
+}
+.fo-file-ext {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 46px;
+  border-radius: 6px 12px 6px 6px;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font-family: var(--fo-mono);
+  font-stretch: 80%;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.fo-file-text {
+  display: grid;
+  min-width: 0;
+}
+.fo-file-name {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fo-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fo-file-meta {
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--fo-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .fo-landing file-preview#inline {
   display: block;
-  margin-top: 16px;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow:
-    0 0 0 1px var(--fo-rule),
-    0 24px 48px -28px rgb(10 14 22 / 35%);
+  min-width: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 760px) {
+  .fo-browser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fo-files {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(180px, 1fr);
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--fo-rule);
+    scroll-snap-type: x mandatory;
+  }
+  .fo-file {
+    scroll-snap-align: start;
+  }
 }
 
 /* ------------------------------------------------------------ edge cases */

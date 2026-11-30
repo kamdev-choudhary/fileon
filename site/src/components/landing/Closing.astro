@@ -1,5 +1,13 @@
 ---
 const docs = `${import.meta.env.BASE_URL}guides/quick-start/`;
+const SCRIPT = 'script';
+const HTML_SNIPPET = [
+  `<${SCRIPT} type="module">`,
+  "  import 'fileon';",
+  `</${SCRIPT}>`,
+  '',
+  '<file-preview src="/files/report.pdf"></file-preview>',
+].join('\n');
 ---
 
 <section class="fo-closing">
@@ -23,7 +31,7 @@ const docs = `${import.meta.env.BASE_URL}guides/quick-start/`;
       <button
         class="fo-copy"
         type="button"
-        data-copy={`<script type="module">\n  import 'fileon';\n</script>\n\n<file-preview src="/files/report.pdf"></file-preview>`}
+        data-copy={HTML_SNIPPET}
         >Copy</button
       >
     </div>

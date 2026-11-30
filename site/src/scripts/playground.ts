@@ -248,11 +248,20 @@ if (logEl) {
     const chips = [...inlineChips.querySelectorAll<HTMLButtonElement>('[data-file]')];
     for (const chipEl of chips) {
       chipEl.addEventListener('click', () => {
-        for (const other of chips) other.classList.toggle('is-active', other === chipEl);
+        for (const other of chips) {
+          other.classList.toggle('is-active', other === chipEl);
+          other.setAttribute('aria-selected', String(other === chipEl));
+        }
         inline.file = sampleUrl(chipEl.dataset.file!);
       });
     }
     if (chips[0]) inline.file = sampleUrl(chips[0].dataset.file!);
+
+    // Follow the site's theme rather than the OS setting.
+    const root = document.documentElement;
+    const syncTheme = (): void => inline.setAttribute('theme', root.dataset.theme ?? 'dark');
+    syncTheme();
+    new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-theme'] });
   }
 
   // ---------------------------------------------------------- edge cases
