@@ -35,6 +35,25 @@ const sheet = makeStyles(css);
 const BACKDROP =
   '.fp-stage-host, .fp-stage, .fp-loading, .fp-viewport--center, .fp-viewport--doc, .fp-pdf';
 
+type ComposedRanges = (...args: unknown[]) => StaticRange[];
+
+/** True when text is selected inside `root`. Safari hides shadow selections from isCollapsed. */
+export function hasSelectionIn(root: ShadowRoot | null): boolean {
+  const sel = getSelection();
+  if (!sel) return false;
+  if (!sel.isCollapsed) return true;
+  const composed = (sel as Selection & { getComposedRanges?: ComposedRanges }).getComposedRanges;
+  if (!root || !composed) return false;
+  let ranges: StaticRange[];
+  try {
+    ranges = composed.call(sel, { shadowRoots: [root] });
+  } catch {
+    // Safari 17 takes the roots as arguments rather than an options object.
+    ranges = composed.call(sel, root);
+  }
+  return ranges.some((range) => !range.collapsed);
+}
+
 /** How long the modal's image/video chrome stays up without input. */
 const IDLE_MS = 2800;
 
@@ -174,7 +193,7 @@ export class FilePreviewElement extends HTMLElement {
     };
     this.#stageHost.addEventListener('pointerdown', (e) => {
       // Read the selection now: pressing on the canvas clears it before `click`.
-      const selecting = getSelection()?.isCollapsed === false;
+      const selecting = hasSelectionIn(this.shadowRoot);
       start = e.button === 0 && !selecting && onBackdrop(e) ? { x: e.clientX, y: e.clientY } : null;
     });
     this.#stageHost.addEventListener('click', (e) => {

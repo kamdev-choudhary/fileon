@@ -66,3 +66,38 @@ export const zoomLabel = (host: Element): string => $(host, '.fp-zoomlabel').tex
 
 export const frame = (): Promise<void> =>
   new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+/** Text selected inside `host`'s shadow root, read in a way every engine supports. */
+export function selectedText(host: Element): string {
+  const sel = getSelection();
+  if (!sel) return '';
+  const composed = (sel as Selection & { getComposedRanges?: (...a: unknown[]) => StaticRange[] })
+    .getComposedRanges;
+  if (composed && host.shadowRoot) {
+    let ranges: StaticRange[];
+    try {
+      ranges = composed.call(sel, { shadowRoots: [host.shadowRoot] });
+    } catch {
+      ranges = composed.call(sel, host.shadowRoot);
+    }
+    const r = ranges[0];
+    if (r && !r.collapsed) {
+      const range = document.createRange();
+      range.setStart(r.startContainer, r.startOffset);
+      range.setEnd(r.endContainer, r.endOffset);
+      return range.toString();
+    }
+  }
+  return sel.toString();
+}
+
+/** Select text the way a person does: press, drag across, release. */
+export async function dragSelect(from: Element, to: Element): Promise<void> {
+  const { userEvent } = await import('vitest/browser');
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  await userEvent.dragAndDrop(from, to, {
+    sourcePosition: { x: 1, y: a.height / 2 },
+    targetPosition: { x: Math.max(1, b.width - 1), y: b.height / 2 },
+  });
+}

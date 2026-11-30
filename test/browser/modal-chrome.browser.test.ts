@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { openPreview } from '../../src/index.js';
 import type { PreviewHandle } from '../../src/index.js';
-import { $, $$, frame, mount, nextLoad, sample } from './helpers.js';
+import { $, $$, dragSelect, frame, mount, nextLoad, sample, selectedText } from './helpers.js';
 
 async function open(file: string): Promise<PreviewHandle> {
   const handle = openPreview(sample(file));
@@ -85,10 +85,10 @@ describe('modal chrome', () => {
     await expect
       .poll(() => $$(preview, '.fp-pdf-text span').length, { timeout: 10_000 })
       .toBeGreaterThan(0);
-    const range = document.createRange();
-    range.selectNodeContents($(preview, '.fp-pdf-text'));
-    getSelection()!.removeAllRanges();
-    getSelection()!.addRange(range);
+    const firstPage = $(preview, '.fp-pdf-text');
+    const spans = [...firstPage.querySelectorAll('span')].filter((n) => n.textContent?.trim());
+    await dragSelect(spans[0]!, spans.at(-1)!);
+    expect(selectedText(preview)).toContain('Page one');
 
     const scroller = $(preview, '.fp-pdf');
     await clickAt(scroller, 10, 40);

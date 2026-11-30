@@ -2,7 +2,17 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { openPreview } from '../../src/index.js';
 import type { FilePreviewElement, PreviewHandle } from '../../src/index.js';
-import { $, $$, clickTool, frame, mount, nextLoad, sample } from './helpers.js';
+import {
+  $,
+  $$,
+  clickTool,
+  dragSelect,
+  frame,
+  mount,
+  nextLoad,
+  sample,
+  selectedText,
+} from './helpers.js';
 
 const findCount = (host: Element): string => $(host, '.fp-find-count').textContent ?? '';
 const findBar = (host: Element): HTMLElement => $(host, '.fp-find');
@@ -39,16 +49,14 @@ describe('PDF text layer', () => {
     expect(Math.abs(a.height - b.height)).toBeLessThan(1.5);
   });
 
-  it('lets the reader select and copy text', async () => {
+  it('lets the reader select text by dragging across it', async () => {
     const el = await mount(sample('sample.pdf'), { width: 900, height: 700 });
     const [layer] = await textLayers(el, 1);
-    const range = document.createRange();
-    range.selectNodeContents(layer!);
-    const selection = getSelection()!;
-    selection.removeAllRanges();
-    selection.addRange(range);
-    expect(selection.toString()).toContain('Page one');
-    expect(selection.toString()).toContain('Rendered by pdf.js');
+    const spans = [...layer!.querySelectorAll('span')].filter((n) => n.textContent?.trim());
+    await dragSelect(spans[0]!, spans.at(-1)!);
+    const text = selectedText(el);
+    expect(text).toContain('Page one');
+    expect(text).toContain('Rendered by pdf.js');
   });
 });
 

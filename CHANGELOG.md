@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Safari: selecting PDF text no longer closes the modal.** Safari hides
+  selections inside shadow DOM from `getSelection().isCollapsed`, so a drag that
+  ended on the dark canvas read as a plain click. The check now also asks
+  `getComposedRanges()`.
+
 ### Changed
 
 - **In the modal, Download moved to the bottom pill.** The top bar keeps the
